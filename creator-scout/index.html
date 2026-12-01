@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Scout</title>
+<meta name="description" content="Research Amazon Creator Connections campaigns by what is actually selling: sales rank, monthly sales, rank velocity and commission per sale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F3EF; --surface:#FFFFFF; --sunk:#ECEAE4; --ink:#17181A; --muted:#62656B; --line:#DCDAD3;
+  --accent:#0E7C5A; --accent-ink:#FFFFFF; --accent-soft:#DDF1E8;
+  --warn:#A65F00; --warn-soft:#FBEBD3; --bad:#B5382B; --star:#E0A100;
+  --f:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1112; --surface:#181B1D; --sunk:#202427; --ink:#ECEDEA; --muted:#9CA2A6; --line:#2C3134;
+  --accent:#34C792; --accent-ink:#06130E; --accent-soft:#143327;
+  --warn:#F0A847; --warn-soft:#3A2A12; --bad:#FF7466; --star:#F5C33B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1112; --surface:#181B1D; --sunk:#202427; --ink:#ECEDEA; --muted:#9CA2A6; --line:#2C3134;
+  --accent:#34C792; --accent-ink:#06130E; --accent-soft:#143327;
+  --warn:#F0A847; --warn-soft:#3A2A12; --bad:#FF7466; --star:#F5C33B; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:6px;background:var(--accent);display:inline-grid;place-items:center;color:var(--accent-ink);font-style:normal;font-size:13px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:28px 0 6px;letter-spacing:-.02em}
+.lede{color:var(--muted);max-width:760px;margin:0 0 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:10px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1;border:0;background:transparent;padding:7px 10px;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+textarea{width:100%;min-height:130px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:10px;font-family:var(--mono);font-size:13px;resize:vertical}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:26px 14px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+label.f{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+label.f input,label.f select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 9px;font-size:14px;color:var(--ink);min-width:0}
+.steps{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.steps li{margin:4px 0}
+.steps b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.kpi b{font-size:24px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.filters{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:10px;align-items:end}
+@media (max-width:980px){.filters{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer;user-select:none}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.tablewrap{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 10px;border-bottom:1px solid var(--line);background:var(--sunk);white-space:nowrap;cursor:pointer;user-select:none}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th[data-active]::after{content:" ↓"}
+th[data-active="asc"]::after{content:" ↑"}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.prod{display:flex;gap:10px;align-items:center;min-width:240px}
+.prod img,.prod .ph{width:44px;height:44px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}
+.prod .ph{display:grid;place-items:center;color:#999;font-size:11px;background:var(--sunk)}
+.prod a{color:var(--ink);text-decoration:none;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod a:hover{text-decoration:underline}
+.sub{color:var(--muted);font-size:12px}
+.mono{font-family:var(--mono);font-size:12px}
+.score{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar{width:54px;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.hot{background:var(--accent-soft);color:var(--accent)}
+.pill.warm{background:var(--warn-soft);color:var(--warn)}
+.pill.none{background:var(--sunk);color:var(--muted)}
+.star{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--line);padding:4px}
+.star[aria-pressed="true"]{color:var(--star)}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.ends.soon{color:var(--bad);font-weight:600}
+@media (max-width:760px){
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  td{border:0;padding:2px 0}
+  td.c-prod{grid-column:1/-1}
+  td.c-star{position:absolute;right:8px}
+  tr{position:relative}
+  td.num{text-align:left}
+  td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .score{justify-content:flex-start}
+  .prod{min-width:0;padding-right:34px}
+}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(560px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:19px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:50}
+.toast.on{opacity:1}
+.notice{background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.shortbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
+.status{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><i>▲</i>Creator Scout</div>
+  <span class="spacer"></span>
+  <span class="status" id="tokenStatus"></span>
+  <button class="btn" id="enrichBtn" type="button">Refresh sales data</button>
+  <button class="btn" id="settingsBtn" type="button">Settings</button>
+</div></header>
+
+<main class="wrap">
+  <h1>Find Creator Connections products that are selling</h1>
+  <p class="lede">Import your Creator Connections campaigns, pull live sales signals for each ASIN, and rank everything by how well it sells. Campaigns with no sales are hidden.</p>
+
+  <div class="grid2">
+    <section class="panel" aria-label="Import campaigns">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="paste">Paste</button>
+        <button role="tab" aria-selected="false" data-tab="csv">Upload CSV</button>
+        <button role="tab" aria-selected="false" data-tab="sample">Sample data</button>
+      </div>
+      <div data-pane="paste">
+        <textarea id="pasteBox" placeholder="Paste from the Creator Connections page, a list of ASINs, or Amazon links.&#10;&#10;B0C1234567  20%&#10;https://www.amazon.com/dp/B09XYZ1234  15% commission"></textarea>
+        <p class="hint">Finds every ASIN (B0…) and Amazon /dp/ link. A percentage on the same line, or right after the ASIN, is read as the campaign's commission rate.</p>
+        <div class="row"><button class="btn primary" id="pasteBtn" type="button">Import</button></div>
+      </div>
+      <div data-pane="csv" hidden>
+        <div class="drop" id="drop" tabindex="0">Drop a .csv file here or <u>choose a file</u></div>
+        <input type="file" id="fileIn" accept=".csv,text/csv" hidden>
+        <p class="hint">Recognised columns: <span class="mono">asin, commission, title, brand, category, price, bsr, monthly_sold, rank_drops_30, reviews, rating, end_date</span>. Exports from Keepa, Helium 10 or Jungle Scout also work: their sales columns count as sales data even without a Keepa key.</p>
+      </div>
+      <div data-pane="sample" hidden>
+        <p class="hint" style="margin-top:0">Loads 14 made-up products so you can try the filters and scoring. None of them are real ASINs.</p>
+        <div class="row"><button class="btn" id="sampleBtn" type="button">Load sample data</button></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="How it works">
+      <strong>How it works</strong>
+      <ol class="steps">
+        <li><b>Import campaigns.</b> In Associates Central → Creator Connections, select the campaign list and copy it (or export it), then paste it here.</li>
+        <li><b>Add sales data.</b> Add a <a href="https://keepa.com/#!api" target="_blank" rel="noopener">Keepa API key</a> in Settings, then click <i>Refresh sales data</i>. It brings in sales rank, “bought in past month”, rank drops, reviews and price.</li>
+        <li><b>Rank by selling.</b> Each product gets a 0–100 Selling Score. Products under your threshold are hidden.</li>
+        <li><b>Share with your network.</b> Star products, then send other creators a share link or a CSV.</li>
+      </ol>
+      <div class="notice" id="keyNotice" hidden>No Keepa key yet. Products only get a score when your CSV includes sales columns.</div>
+    </section>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Campaigns imported</span><b id="kTotal">0</b></div>
+    <div class="kpi"><span>Selling (≥ threshold)</span><b id="kSelling">0</b></div>
+    <div class="kpi"><span>Avg commission (selling)</span><b id="kComm">–</b></div>
+    <div class="kpi"><span>Best $ per sale (selling)</span><b id="kBest">–</b></div>
+  </div>
+
+  <section class="panel" aria-label="Filters">
+    <div class="filters">
+      <label class="f search">Search<input id="fSearch" type="search" placeholder="Title, brand or ASIN"></label>
+      <label class="f">Category<select id="fCat"><option value="">All</option></select></label>
+      <label class="f">Min commission %<input id="fComm" type="number" min="0" max="100" step="1" placeholder="0"></label>
+      <label class="f">Min sold / month<input id="fSold" type="number" min="0" step="50" placeholder="0"></label>
+      <label class="f">Max sales rank<input id="fBsr" type="number" min="1" step="1000" placeholder="any"></label>
+      <label class="f">Min Selling Score<input id="fScore" type="number" min="0" max="100" step="5"></label>
+    </div>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="fSelling" checked> Selling products only</label>
+      <label class="toggle"><input type="checkbox" id="fStarred"> Starred only</label>
+      <span class="spacer"></span>
+      <span class="status" id="countLabel"></span>
+    </div>
+  </section>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th data-sort="title">Product</th>
+        <th class="num" data-sort="score">Selling Score</th>
+        <th class="num" data-sort="monthlySold">Sold / mo</th>
+        <th class="num" data-sort="bsr">Sales rank</th>
+        <th class="num" data-sort="drops30">Rank drops 30d</th>
+        <th class="num" data-sort="commission">Commission</th>
+        <th class="num" data-sort="perSale">$ / sale</th>
+        <th class="num" data-sort="reviews">Reviews</th>
+        <th data-sort="end">Ends</th>
+        <th aria-label="Star"></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="shortbar">
+    <strong id="starCount">0 starred</strong>
+    <button class="btn small" id="shareBtn" type="button">Copy share link</button>
+    <button class="btn small" id="csvBtn" type="button">Export starred CSV</button>
+    <button class="btn small" id="csvAllBtn" type="button">Export all CSV</button>
+    <span class="spacer"></span>
+    <button class="btn small" id="clearBtn" type="button">Clear all data</button>
+  </div>
+
+  <footer>
+    Your data stays in this browser. Your Keepa key is stored here too and sent only to api.keepa.com. Creator Scout is not affiliated with Amazon. Sales estimates come from Keepa or the files you import.
+  </footer>
+</main>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label class="f">Keepa API key<input id="sKey" type="password" autocomplete="off" placeholder="Paste your key"></label>
+    <label class="f">Marketplace<select id="sDomain">
+      <option value="1">United States (amazon.com)</option><option value="6">Canada (amazon.ca)</option>
+      <option value="2">United Kingdom (amazon.co.uk)</option><option value="3">Germany (amazon.de)</option>
+      <option value="4">France (amazon.fr)</option><option value="8">Italy (amazon.it)</option>
+      <option value="9">Spain (amazon.es)</option><option value="11">Mexico (amazon.com.mx)</option>
+      <option value="10">India (amazon.in)</option><option value="5">Japan (amazon.co.jp)</option>
+    </select></label>
+    <label class="f">Your Associates / storefront tag (added to product links)<input id="sTag" placeholder="yourname-20"></label>
+    <label class="f">“Selling” threshold: minimum Selling Score<input id="sThresh" type="number" min="0" max="100" step="5"></label>
+    <p class="hint" style="margin:0">Selling Score = 55% sales volume (bought in past month, or sales rank if missing) + 30% rank-drop velocity over 30 days + 15% rating. Missing signals are left out and the weights rebalance.</p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" value="cancel" type="submit">Cancel</button>
+      <button class="btn primary" value="save" id="sSave" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('cs.'+k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem('cs.'+k, JSON.stringify(v)); }catch{} }
+};
+const DOMAINS = {1:'amazon.com',2:'amazon.co.uk',3:'amazon.de',4:'amazon.fr',5:'amazon.co.jp',6:'amazon.ca',8:'amazon.it',9:'amazon.es',10:'amazon.in',11:'amazon.com.mx'};
+const CUR = {1:'$',2:'£',3:'€',4:'€',5:'¥',6:'$',8:'€',9:'€',10:'₹',11:'$'};
+
+let products = LS.get('products', {});      // asin -> record
+let settings = Object.assign({key:'', domain:1, tag:'', thresh:50}, LS.get('settings', {}));
+let sort = {key:'score', dir:'desc'};
+const save = () => LS.set('products', products);
+
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : null; };
+const fmt = n => n == null ? '–' : n >= 10000 ? Math.round(n/1000)+'k' : n.toLocaleString();
+const money = n => n == null ? '–' : CUR[settings.domain] + n.toFixed(2);
+
+/* ---------- scoring ---------- */
+function score(p){
+  const parts = [];
+  if (p.monthlySold != null) parts.push([0.55, Math.min(1, Math.log10(p.monthlySold + 1) / Math.log10(5001))]);
+  else if (p.bsr != null && p.bsr > 0) parts.push([0.55, Math.max(0, 1 - Math.log10(p.bsr) / 6)]);
+  if (p.drops30 != null) parts.push([0.30, Math.min(1, p.drops30 / 60)]);
+  if (!parts.length) return null;                 // no sales signal → can't call it selling
+  if (p.rating != null) parts.push([0.15, Math.max(0, Math.min(1, (p.rating - 3) / 2))]);
+  const w = parts.reduce((a, [x]) => a + x, 0);
+  return Math.round(100 * parts.reduce((a, [x, v]) => a + x * v, 0) / w);
+}
+function derive(p){
+  p.score = score(p);
+  p.perSale = (p.price != null && p.commission != null) ? p.price * p.commission / 100 : null;
+  return p;
+}
+
+/* ---------- import ---------- */
+function upsert(rec){
+  const asin = (rec.asin || '').toUpperCase().trim();
+  if (!/^[A-Z0-9]{10}$/.test(asin)) return false;
+  const cur = products[asin] || {asin, starred:false, added:Date.now()};
+  for (const [k, v] of Object.entries(rec)) if (v != null && v !== '') cur[k] = v;
+  cur.asin = asin;
+  products[asin] = derive(cur);
+  return true;
+}
+
+function parsePaste(text){
+  const re = /(?:\/(?:dp|gp\/product)\/)?\b(B0[A-Z0-9]{8})\b|(\d{1,2}(?:\.\d+)?)\s?%/gi;
+  const found = []; let last = null, m;
+  while ((m = re.exec(text))){
+    if (m[1]){ last = {asin:m[1].toUpperCase()}; found.push(last); }
+    else if (last && last.commission == null){ last.commission = parseFloat(m[2]); }
+  }
+  // de-duplicate while keeping commission
+  const map = {};
+  for (const f of found){ map[f.asin] = Object.assign(map[f.asin] || {}, f.commission != null ? f : {asin:f.asin}); }
+  return Object.values(map);
+}
+
+function parseCSV(text){
+  const rows = []; let row = [], field = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ field += '"'; i++; } else q = false; } else field += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === '\t' || c === ';'){ row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i+1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+    else field += c;
+  }
+  if (field || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+const ALIASES = {
+  asin:/^(asin|product id|parent asin)$/,
+  commission:/(commission|rate|bonus|cc %|cc rate)/,
+  title:/^(title|product|product name|name|item)$/,
+  brand:/^(brand|manufacturer)$/,
+  category:/(category|department)/,
+  price:/^(price|buy box|buy box price|current price|price \(.*\)|new price)/,
+  bsr:/(sales rank|bsr|best sellers? rank)/,
+  monthlySold:/(monthly sold|bought in past month|monthly sales|est\.? sales|sales \/ ?month|units sold|monthly units)/,
+  drops30:/(drops|rank drops)/,
+  reviews:/(review count|ratings count|# of reviews|^reviews$|^review$)/,
+  rating:/^(rating|stars|avg rating|average rating|reviews: rating)$/,
+  end:/(end|expires|expiry)/,
+  image:/^(image|image url)$/
+};
+function importCSV(text){
+  const rows = parseCSV(text);
+  if (rows.length < 2) return 0;
+  const head = rows[0].map(h => h.toLowerCase().trim());
+  const idx = {};
+  for (const [k, re] of Object.entries(ALIASES)){
+    const i = head.findIndex((h, j) => re.test(h) && !Object.values(idx).includes(j));
+    if (i >= 0) idx[k] = i;
+  }
+  if (idx.asin == null){
+    // no ASIN column: fall back to scanning the whole file
+    return importList(parsePaste(text));
+  }
+  const numeric = new Set(['commission','price','bsr','monthlySold','drops30','reviews','rating']);
+  let n = 0;
+  for (const r of rows.slice(1)){
+    const rec = {};
+    for (const [k, i] of Object.entries(idx)){
+      const v = (r[i] ?? '').trim();
+      rec[k] = numeric.has(k) ? num(v) : v;
+    }
+    if (upsert(rec)) n++;
+  }
+  save(); render(); return n;
+}
+function importList(list){
+  let n = 0; for (const r of list) if (upsert(r)) n++;
+  save(); render(); return n;
+}
+
+/* ---------- Keepa enrichment ---------- */
+async function enrich(){
+  if (!settings.key){ $('#settings').showModal(); toast('Add a Keepa API key first'); return; }
+  const asins = Object.keys(products).filter(a => !a.startsWith('B0SAMPLE'));
+  if (!asins.length){ toast('Import some ASINs first'); return; }
+  const btn = $('#enrichBtn'); btn.disabled = true;
+  let done = 0;
+  try{
+    for (let i = 0; i < asins.length; i += 100){
+      const batch = asins.slice(i, i + 100);
+      btn.textContent = `Fetching ${Math.min(i + 100, asins.length)}/${asins.length}…`;
+      const url = `https://api.keepa.com/product?key=${encodeURIComponent(settings.key)}&domain=${settings.domain}&asin=${batch.join(',')}&stats=90&rating=1`;
+      const res = await fetch(url);
+      const data = await res.json().catch(() => ({}));
+      if (data.tokensLeft != null) $('#tokenStatus').textContent = `Keepa tokens left: ${data.tokensLeft}`;
+      if (!res.ok || data.error){
+        const msg = data.error?.message || `HTTP ${res.status}`;
+        throw new Error(res.status === 429 ? 'Out of Keepa tokens. Wait for them to refill, then try again.' : msg);
+      }
+      for (const kp of data.products || []){
+        const st = kp.stats || {}, c = st.current || [];
+        const pick = v => (v == null || v < 0) ? null : v;
+        const price = pick(c[18]) ?? pick(c[1]) ?? pick(c[0]);
+        const cats = kp.categoryTree || [];
+        upsert({
+          asin: kp.asin,
+          title: kp.title || null,
+          brand: kp.brand || null,
+          category: cats.length ? cats[0].name : null,
+          image: kp.imagesCSV ? 'https://m.media-amazon.com/images/I/' + kp.imagesCSV.split(',')[0] : null,
+          monthlySold: pick(kp.monthlySold),
+          bsr: pick(c[3]),
+          drops30: pick(st.salesRankDrops30),
+          price: price != null ? price / 100 : null,
+          rating: pick(c[16]) != null ? c[16] / 10 : null,
+          reviews: pick(c[17]),
+          enrichedAt: Date.now()
+        });
+        done++;
+      }
+      save(); render();
+    }
+    toast(`Updated sales data for ${done} products`);
+  }catch(e){
+    toast(e instanceof TypeError ? 'Could not reach Keepa (network or browser blocked the request)' : 'Keepa: ' + e.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Refresh sales data';
+  }
+}
+
+/* ---------- render ---------- */
+function filtered(){
+  const q = $('#fSearch').value.trim().toLowerCase();
+  const cat = $('#fCat').value;
+  const minC = num($('#fComm').value), minS = num($('#fSold').value), maxB = num($('#fBsr').value);
+  const minScore = num($('#fScore').value);
+  const sellingOnly = $('#fSelling').checked, starredOnly = $('#fStarred').checked;
+  return Object.values(products).filter(p => {
+    if (sellingOnly && (p.score == null || p.score < settings.thresh)) return false;
+    if (starredOnly && !p.starred) return false;
+    if (q && !`${p.title||''} ${p.brand||''} ${p.asin}`.toLowerCase().includes(q)) return false;
+    if (cat && p.category !== cat) return false;
+    if (minC != null && (p.commission ?? -1) < minC) return false;
+    if (minS != null && (p.monthlySold ?? -1) < minS) return false;
+    if (maxB != null && (p.bsr == null || p.bsr > maxB)) return false;
+    if (minScore != null && (p.score ?? -1) < minScore) return false;
+    return true;
+  }).sort((a, b) => {
+    const k = sort.key, d = sort.dir === 'asc' ? 1 : -1;
+    let x = a[k], y = b[k];
+    if (k === 'end'){ x = x ? Date.parse(x) || null : null; y = y ? Date.parse(y) || null : null; }
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * d;
+  });
+}
+function link(p){
+  const tag = settings.tag ? `?tag=${encodeURIComponent(settings.tag)}` : '';
+  return `https://www.${DOMAINS[settings.domain] || 'amazon.com'}/dp/${p.asin}${tag}`;
+}
+function render(){
+  const all = Object.values(products);
+  const selling = all.filter(p => p.score != null && p.score >= settings.thresh);
+  $('#kTotal').textContent = all.length;
+  $('#kSelling').textContent = selling.length;
+  const withC = selling.filter(p => p.commission != null);
+  $('#kComm').textContent = withC.length ? (withC.reduce((a, p) => a + p.commission, 0) / withC.length).toFixed(1) + '%' : '–';
+  const best = selling.filter(p => p.perSale != null).sort((a, b) => b.perSale - a.perSale)[0];
+  $('#kBest').textContent = best ? money(best.perSale) : '–';
+
+  const cats = [...new Set(all.map(p => p.category).filter(Boolean))].sort();
+  const sel = $('#fCat'), cv = sel.value;
+  sel.innerHTML = '<option value="">All</option>' + cats.map(c => `<option${c === cv ? ' selected' : ''}>${esc(c)}</option>`).join('');
+
+  $$('th[data-sort]').forEach(th => { if (th.dataset.sort === sort.key) th.dataset.active = sort.dir; else delete th.dataset.active; });
+
+  const rows = filtered();
+  $('#countLabel').textContent = `Showing ${rows.length} of ${all.length}`;
+  const soon = Date.now() + 7 * 864e5;
+  $('#tbody').innerHTML = rows.length ? rows.map(p => {
+    const pill = p.score == null ? '<span class="pill none">No data</span>'
+      : `<div class="score"><div class="bar"><i style="width:${p.score}%"></i></div><span class="pill ${p.score >= 70 ? 'hot' : 'warm'}">${p.score}</span></div>`;
+    const endT = p.end ? Date.parse(p.end) : NaN;
+    return `<tr>
+      <td class="c-prod"><div class="prod">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<div class="ph">IMG</div>'}
+        <div><a href="${esc(link(p))}" target="_blank" rel="noopener">${esc(p.title || 'Untitled – refresh sales data')}</a>
+        <div class="sub">${p.brand ? esc(p.brand) + ' · ' : ''}<span class="mono">${p.asin}</span>${p.category ? ' · ' + esc(p.category) : ''}</div></div></div></td>
+      <td class="num" data-l="Selling Score">${pill}</td>
+      <td class="num" data-l="Sold / mo">${p.monthlySold != null ? fmt(p.monthlySold) + '+' : '–'}</td>
+      <td class="num" data-l="Sales rank">${p.bsr != null ? '#' + p.bsr.toLocaleString() : '–'}</td>
+      <td class="num" data-l="Rank drops 30d">${fmt(p.drops30)}</td>
+      <td class="num" data-l="Commission">${p.commission != null ? p.commission + '%' : '–'}</td>
+      <td class="num" data-l="$ / sale">${money(p.perSale)}</td>
+      <td class="num" data-l="Reviews">${p.reviews != null ? fmt(p.reviews) + (p.rating ? ` <span class="sub">★${p.rating.toFixed(1)}</span>` : '') : '–'}</td>
+      <td data-l="Ends" class="ends${endT >= Date.now() && endT < soon ? ' soon' : ''}">${endT < Date.now() ? '<span class="sub">Ended</span>' : esc(p.end || '–')}</td>
+      <td class="c-star"><button class="star" data-star="${p.asin}" aria-pressed="${!!p.starred}" aria-label="Star ${p.asin}">★</button></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="10" class="empty">${all.length
+      ? (all.some(p => p.score != null) ? 'Nothing matches these filters. Lower the threshold or turn off “Selling products only”.' : 'No sales data yet. Click <b>Refresh sales data</b>, or turn off “Selling products only” to see everything you imported.')
+      : 'Import Creator Connections campaigns above to start.'}</td></tr>`;
+
+  const starred = all.filter(p => p.starred).length;
+  $('#starCount').textContent = `${starred} starred`;
+  $('#keyNotice').hidden = !!settings.key;
+}
+
+/* ---------- export / share ---------- */
+const COLS = ['asin','title','brand','category','commission','price','perSale','score','monthlySold','bsr','drops30','reviews','rating','end'];
+function toCSV(list){
+  const q = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [COLS.join(','), ...list.map(p => COLS.map(k => q(k === 'perSale' && p[k] != null ? p[k].toFixed(2) : p[k])).join(','))].join('\n');
+}
+function download(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function shareLink(){
+  const list = Object.values(products).filter(p => p.starred);
+  if (!list.length){ toast('Star some products first'); return; }
+  const slim = list.map(p => [p.asin, p.commission ?? null, p.title ?? null, p.end ?? null]);
+  const enc = btoa(unescape(encodeURIComponent(JSON.stringify(slim)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const url = location.origin + location.pathname + '#share=' + enc;
+  (navigator.clipboard?.writeText(url) || Promise.reject()).then(() => toast(`Link copied: ${list.length} products`), () => prompt('Copy this link:', url));
+}
+function readShare(){
+  const m = location.hash.match(/#share=([\w-]+)/);
+  if (!m) return;
+  try{
+    const json = decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));
+    const list = JSON.parse(json).map(([asin, commission, title, end]) => ({asin, commission, title, end, starred:true}));
+    const n = importList(list);
+    toast(`Added ${n} shared products. Click Refresh sales data to score them.`);
+    history.replaceState(null, '', location.pathname);
+  }catch{ toast('That share link is not valid'); }
+}
+
+/* ---------- sample ---------- */
+function loadSample(){
+  const S = [
+    ['Stainless Steel Insulated Tumbler 40oz','Kitchen & Dining',24.99,20,3000,412,88,38210,4.7,'Dec 31'],
+    ['Cordless Handheld Vacuum, 120W','Home & Kitchen',69.99,15,1000,2310,54,9120,4.4,'Dec 15'],
+    ['Silicone Air Fryer Liners (3-pack)','Kitchen & Dining',13.99,25,2000,980,71,15402,4.6,'Jan 20'],
+    ['LED Sunset Projection Lamp','Tools & Home Improvement',19.99,30,500,8800,28,4210,4.3,'Dec 05'],
+    ['Weighted Jump Rope, Ball Bearing','Sports & Outdoors',15.99,20,300,15400,19,2380,4.5,'Jan 10'],
+    ['Collagen Peptides Powder, 20oz','Health & Household',32.99,15,4000,190,95,61200,4.6,'Feb 01'],
+    ['Kids Magnetic Building Tiles, 100pc','Toys & Games',39.99,18,800,3100,44,7830,4.8,'Dec 24'],
+    ['Leather Desk Pad, 31.5"x15.7"','Office Products',16.99,22,100,42000,6,1210,4.4,'Jan 31'],
+    ['Heatless Curling Rod Headband','Beauty & Personal Care',11.99,30,5000,95,112,48900,4.2,'Mar 01'],
+    ['Portable Neck Fan, Bladeless','Electronics',29.99,15,null,180000,1,312,3.9,'Dec 08'],
+    ['Bamboo Drawer Organizer Set','Home & Kitchen',27.99,20,200,26500,11,890,4.6,'Jan 15'],
+    ['Dog Lick Mat with Suction Cups','Pet Supplies',12.99,25,1000,1560,61,20110,4.5,'Feb 14'],
+    ['Smart Plug Mini, 4-Pack','Electronics',22.99,10,600,5400,33,11870,4.6,null],
+    ['Linen Throw Pillow Covers 18x18','Home & Kitchen',18.99,28,null,95000,2,210,4.1,'Dec 03'],
+  ];
+  const n = importList(S.map((r, i) => ({
+    asin:'B0SAMPLE' + String(i + 1).padStart(2, '0'), title:r[0], category:r[1], price:r[2], commission:r[3],
+    monthlySold:r[4], bsr:r[5], drops30:r[6], reviews:r[7], rating:r[8], end:r[9] ? r[9] + (r[9].startsWith('Dec') ? ', 2026' : ', 2027') : null, brand:'Sample brand'
+  })));
+  toast(`Loaded ${n} sample products`);
+}
+
+/* ---------- events ---------- */
+$$('.tabs button').forEach(b => b.onclick = () => {
+  $$('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+});
+$('#pasteBtn').onclick = () => {
+  const list = parsePaste($('#pasteBox').value);
+  if (!list.length){ toast('No ASINs found in that text'); return; }
+  const n = importList(list); $('#pasteBox').value = '';
+  toast(`Imported ${n} campaigns${settings.key ? '. Fetching sales data…' : ''}`);
+  if (settings.key) enrich();
+};
+$('#sampleBtn').onclick = loadSample;
+const drop = $('#drop'), fileIn = $('#fileIn');
+drop.onclick = () => fileIn.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') fileIn.click(); };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+const readFile = f => f && f.text().then(t => { const n = importCSV(t); toast(`Imported ${n} rows from ${f.name}`); });
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); readFile(e.dataTransfer.files[0]); };
+fileIn.onchange = () => { readFile(fileIn.files[0]); fileIn.value = ''; };
+
+['#fSearch','#fCat','#fComm','#fSold','#fBsr','#fScore','#fSelling','#fStarred'].forEach(s => $(s).addEventListener('input', render));
+$$('th[data-sort]').forEach(th => th.onclick = () => {
+  const k = th.dataset.sort;
+  sort = sort.key === k ? {key:k, dir: sort.dir === 'desc' ? 'asc' : 'desc'} : {key:k, dir: (k === 'bsr' || k === 'title' || k === 'end') ? 'asc' : 'desc'};
+  render();
+});
+$('#tbody').onclick = e => {
+  const b = e.target.closest('[data-star]'); if (!b) return;
+  const p = products[b.dataset.star]; p.starred = !p.starred; save(); render();
+};
+$('#enrichBtn').onclick = enrich;
+$('#shareBtn').onclick = shareLink;
+$('#csvBtn').onclick = () => { const l = Object.values(products).filter(p => p.starred); l.length ? download('creator-scout-starred.csv', toCSV(l)) : toast('Star some products first'); };
+$('#csvAllBtn').onclick = () => download('creator-scout-all.csv', toCSV(Object.values(products)));
+$('#clearBtn').onclick = () => { if (confirm('Remove all imported products from this browser?')){ products = {}; save(); render(); } };
+
+const dlg = $('#settings');
+$('#settingsBtn').onclick = () => {
+  $('#sKey').value = settings.key; $('#sDomain').value = settings.domain; $('#sTag').value = settings.tag; $('#sThresh').value = settings.thresh;
+  dlg.showModal();
+};
+dlg.addEventListener('close', () => {
+  if (dlg.returnValue !== 'save') return;
+  settings = {key:$('#sKey').value.trim(), domain:+$('#sDomain').value, tag:$('#sTag').value.trim(), thresh: num($('#sThresh').value) ?? 50};
+  LS.set('settings', settings); render(); toast('Settings saved');
+});
+
+readShare();
+render();
+})();
+</script>
+</body>
+</html>
