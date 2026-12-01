@@ -1,0 +1,555 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>VIT NAS Murals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a real multi-section site on one cream page. The emblem and the photos carry the colour; type stays calm; accents come from the emblem's sunset. */
+:root{
+  --paper:#FBF8F1; --paper-2:#F3EEE2; --card:#FFFFFF;
+  --ink:#1E2B2B; --ink-soft:#52605D; --line:#E2DAC8;
+  --teal:#2A9AA3; --sun:#F2B632; --coral:#E9784B; --plum:#7B69A8; --forest:#2E5B45;
+  --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+  --f-head:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Inter","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0;padding-left:var(--gl);padding-right:var(--gr)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:30}
+img{display:block;max-width:100%}
+a{color:inherit}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto}
+.bleed{margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr));padding-left:var(--gl);padding-right:var(--gr)}
+.stripe{height:5px;background:linear-gradient(90deg,var(--teal) 0 25%,var(--sun) 25% 50%,var(--coral) 50% 75%,var(--plum) 75%)}
+h1,h2,h3{font-family:var(--f-head);font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6.2vw,3.8rem)}
+h2{font-size:clamp(1.65rem,4.4vw,2.35rem)}
+h2.u::after{content:"";display:block;width:56px;height:4px;margin-top:14px;background:linear-gradient(90deg,var(--teal) 0 33%,var(--sun) 33% 66%,var(--coral) 66%)}
+.lede{color:var(--ink-soft);font-size:1.08rem;max-width:58ch}
+section{padding-block:64px;scroll-margin-top:72px}
+.head{display:grid;gap:14px;margin-bottom:30px}
+
+/* buttons */
+.btn{appearance:none;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:500 .98rem var(--f-body);padding:12px 20px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+.btn:hover{background:#2c3d3d}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--paper-2)}
+.btn.small{min-height:40px;padding:8px 16px;font-size:.92rem}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-head);font-weight:600;letter-spacing:.08em;font-size:1rem}
+.brand img{width:52px;height:52px}
+.nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--paper);border-bottom:1px solid var(--line);padding:8px var(--gr) 16px var(--gl);flex-direction:column}
+.nav.open{display:flex}
+.nav a{padding:12px 0;text-decoration:none;border-bottom:1px solid var(--line);font-weight:500}
+.nav a:last-child{border:0}
+.bar-r{display:flex;align-items:center;gap:10px}
+.menu-btn{appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:6px;min-height:40px;padding:6px 14px;font:500 .92rem var(--f-body);cursor:pointer;color:var(--ink)}
+@media (min-width:900px){
+  .nav{display:flex;position:static;flex-direction:row;gap:26px;border:0;padding:0;background:none}
+  .nav a{padding:0;border:0;font-weight:400;color:var(--ink-soft);font-size:.95rem}
+  .nav a:hover{color:var(--ink)}
+  .menu-btn{display:none}
+}
+
+.brand{white-space:nowrap}
+.bar-r .btn{white-space:nowrap}
+@media (max-width:520px){.brand{font-size:.88rem;letter-spacing:.05em;gap:8px}.brand img{width:44px;height:44px}.bar{gap:8px}.btn.small{padding:8px 12px}}
+
+/* hero */
+.hero{display:grid;gap:32px;align-items:center;padding-block:36px 56px}
+.hero-copy{display:grid;gap:20px;justify-items:start}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--ink-soft);font-size:.92rem}
+.facts span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-right:8px}
+.facts span:nth-child(2)::before{background:var(--teal)}
+.facts span:nth-child(3)::before{background:var(--coral)}
+.collage{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;aspect-ratio:1/1.02;width:100%}
+.collage img{width:100%;height:100%;object-fit:cover;border-radius:4px;background:var(--paper-2)}
+.collage img:first-child{grid-row:1/3}
+@media (min-width:900px){.hero{grid-template-columns:1fr 1fr;gap:56px}}
+
+/* services */
+.cards{display:grid;gap:18px}
+@media (min-width:760px){.cards{grid-template-columns:repeat(3,1fr);gap:22px}}
+.card{display:grid;gap:12px;align-content:start}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+.card h3{font-size:1.2rem}
+.card p{color:var(--ink-soft)}
+.card a{font-weight:500;text-decoration:none;border-bottom:2px solid var(--sun);justify-self:start;padding-bottom:1px}
+
+/* gallery */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 16px;font:500 .92rem var(--f-body);cursor:pointer;min-height:40px}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+figure{margin:0;display:grid;gap:8px;align-content:start}
+.ph{appearance:none;border:0;padding:0;background:var(--paper-2);border-radius:4px;overflow:hidden;cursor:zoom-in;display:block;aspect-ratio:3/4}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.ph:hover img{transform:scale(1.03)}
+figcaption{font-size:.9rem;color:var(--ink-soft);line-height:1.4}
+figcaption b{display:block;color:var(--ink);font-weight:500}
+dialog{border:0;padding:0;background:transparent;max-width:94vw;max-height:94vh;overflow:visible}
+dialog::backdrop{background:rgba(20,28,28,.88)}
+dialog img{max-width:94vw;max-height:88vh;border-radius:4px;margin:0 auto}
+dialog button{position:absolute;top:-46px;right:0;border:0;background:var(--paper);color:var(--ink);border-radius:6px;min-height:38px;padding:6px 14px;font:500 .9rem var(--f-body);cursor:pointer}
+
+/* preview */
+.alt{background:var(--paper-2)}
+.pv-grid{display:grid;gap:26px}
+.stage{position:relative;aspect-ratio:3/2;border-radius:4px;overflow:hidden;background:#cfc8b8;--pos:64%;touch-action:pan-y;user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cvAfter{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.tag{position:absolute;top:10px;padding:4px 10px;border-radius:3px;font-size:.78rem;font-weight:500;background:rgba(251,248,241,.92);color:var(--ink);letter-spacing:.02em}
+.tag.l{left:10px}.tag.r{right:10px}
+.grip{position:absolute;top:0;bottom:0;left:var(--pos);width:0;pointer-events:none}
+.grip::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:var(--paper);box-shadow:0 0 0 1px rgba(30,43,43,.25)}
+.grip i{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--paper);box-shadow:0 2px 10px rgba(30,43,43,.35);display:grid;place-items:center;font-style:normal;font-size:1.2rem;line-height:1}
+#slide{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.stage:has(#slide:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
+.stage.over{outline:3px dashed var(--teal);outline-offset:-3px}
+.pv-side{display:grid;gap:22px;align-content:start}
+.pv-side h3{font-size:1.1rem;margin-bottom:6px}
+.pv-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.note{font-size:.9rem;color:var(--ink-soft)}
+.size{display:grid;gap:6px;font-size:.92rem;font-weight:500}
+.size input{width:100%;accent-color:var(--ink);min-height:30px}
+@media (min-width:900px){.pv-grid{grid-template-columns:1.6fr 1fr;gap:40px;align-items:start}}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:24px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start}
+.steps li::before{content:counter(s);width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:600 1.1rem var(--f-head)}
+.steps h3{font-size:1.15rem;margin-bottom:4px}
+.steps p{color:var(--ink-soft);max-width:44ch}
+@media (min-width:820px){.steps{grid-template-columns:repeat(3,1fr);gap:36px}.steps li{grid-template-columns:1fr;gap:14px}}
+
+/* about */
+.about{display:grid;gap:28px;align-items:center}
+.about img{width:min(70vw,300px);height:auto;justify-self:center}
+.about .txt{display:grid;gap:16px}
+@media (min-width:820px){.about{grid-template-columns:.7fr 1.3fr;gap:56px}}
+
+/* form */
+form{display:grid;gap:20px;max-width:680px}
+.row{display:grid;gap:20px}
+@media (min-width:620px){.row.two{grid-template-columns:1fr 1fr}}
+label,.lbl{display:grid;gap:6px;align-content:start;font-weight:500;font-size:.94rem}
+label small,.lbl small{font-weight:400;color:var(--ink-soft);font-size:.86rem}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;font:400 1rem var(--f-body);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:11px 12px;min-height:46px}
+textarea{min-height:140px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(42,154,163,.35);border-color:var(--teal)}
+.drop{border:1.5px dashed var(--ink-soft);border-radius:6px;padding:16px;display:grid;gap:12px;background:var(--card)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.thumbs:empty{display:none}
+.th{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--paper-2)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(30,43,43,.8);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.err{color:#B3361B;font-size:.92rem;min-height:1.3em}
+.done{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:22px;display:grid;gap:16px;max-width:680px}
+.done h3{font-size:1.3rem}
+.done ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.sum{width:100%;min-height:210px;font:400 .86rem/1.5 ui-monospace,Menlo,Consolas,monospace;border:1.5px solid var(--line);border-radius:6px;padding:12px;background:var(--paper);color:var(--ink);resize:vertical}
+.copy-line{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mail{font-weight:500;word-break:break-all}
+
+/* faq */
+.revs{display:grid;gap:14px}
+@media (min-width:700px){.revs{grid-template-columns:1fr 1fr}}
+.rev{margin:0;background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:18px 18px 16px;display:grid;gap:10px;align-content:start}
+.rev .stars{color:var(--sun);letter-spacing:2px;font-size:1.05rem}
+.rev blockquote{margin:0;font-size:.98rem;line-height:1.55}
+.rev figcaption{font-size:.86rem;color:var(--ink-soft)}
+.rev figcaption b{color:var(--ink);display:inline}
+.faq{display:grid;gap:0;max-width:760px}
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:500 1.05rem var(--f-head);padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--ink-soft);padding:0 0 16px;max-width:60ch}
+
+/* idea chips and quiz */
+.pick{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 14px;font:500 .92rem var(--f-body);cursor:pointer;min-height:40px;text-align:left}
+.pick[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chipset{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.quiz{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:22px;max-width:760px;display:grid;gap:16px}
+.quiz h3{font-size:1.3rem}
+.qmeta{font-size:.86rem;color:var(--ink-soft)}
+.opts{display:grid;gap:10px}
+@media (min-width:620px){.opts{grid-template-columns:1fr 1fr}}
+.opts .pick{min-height:52px;font-size:1rem}
+.res{display:grid;gap:18px}
+.res img{width:100%;max-width:260px;aspect-ratio:3/4;object-fit:cover;border-radius:4px}
+.res .big{font:600 1.35rem/1.3 var(--f-head);text-wrap:balance}
+.res .acts{display:flex;flex-wrap:wrap;gap:10px}
+@media (min-width:620px){.res.has-img{grid-template-columns:auto 1fr;align-items:start}}
+footer{border-top:1px solid var(--line);padding-block:30px 44px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;color:var(--ink-soft);font-size:.92rem}
+footer .brand{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ph img{transition:none}}
+</style>
+
+<div class="stripe bleed" style="margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr))"></div>
+<header class="top bleed" style="margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr))">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="VIT NAS, back to top"><img src="img/emblem.jpg" alt="" width="52" height="52">VIT NAS</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#services">What we paint</a>
+      <a href="#work">Our work</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#preview">Try it on a wall</a>
+      <a href="#quiz">Find your idea</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <div class="bar-r">
+      <a class="btn small" href="#request">Request a mural</a>
+      <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="top">
+  <div class="hero">
+    <div class="hero-copy">
+      <h1>Your wall, painted by hand.</h1>
+      <p class="lede">Murals on fences, garage doors, houses and business walls in Sacramento, Citrus Heights and everywhere around. We design it together with you, then we paint it.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#request">Request a mural</a>
+        <a class="btn ghost" href="#work">See our work</a>
+      </div>
+      <div class="facts"><span>15 years of painting</span><span>Homes and businesses</span><span>Any surface</span></div>
+    </div>
+    <div class="collage" aria-label="Examples of our murals">
+      <img src="img/g-cherry.jpg" alt="Cherry blossoms and Mount Fuji painted on a wooden fence" width="900" height="1200">
+      <img src="img/g-heron.jpg" alt="A heron flying over a pond, painted on a garage door" width="900" height="1200">
+      <img src="img/g-yosemite.jpg" alt="A valley with a waterfall and deer painted on a backyard wall" width="900" height="1200">
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="services">
+    <div class="head">
+      <h2 class="u">What we paint</h2>
+      <p class="lede">If it has a surface, we can put a story on it.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><img src="img/mural-cherry.jpg" alt="A mural on a fence" loading="lazy"><h3>Fences</h3><p>Turn a plain backyard fence into the best view in the garden.</p><a href="#request" data-surface="Fence">Request a fence mural</a></div>
+      <div class="card"><img src="img/mural-heron.jpg" alt="A mural on a garage door" loading="lazy"><h3>Garage doors</h3><p>Single doors, double doors, whole rows. Painted to fit the door.</p><a href="#request" data-surface="Garage door">Request a garage door mural</a></div>
+      <div class="card"><img src="img/mural-yosemite.jpg" alt="A mural on a wall" loading="lazy"><h3>House and business walls</h3><p>Outside walls, courtyards, shops, offices. Big or small.</p><a href="#request" data-surface="House wall (outside)">Request a wall mural</a></div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="head">
+      <h2 class="u">Our work</h2>
+      <p class="lede">A few of the walls, fences and garage doors we have painted lately. Tap a photo to see it bigger.</p>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Filter our work">
+      <button class="tab" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="tab" type="button" data-f="fence" aria-pressed="false">Fences</button>
+      <button class="tab" type="button" data-f="garage" aria-pressed="false">Garage doors</button>
+      <button class="tab" type="button" data-f="wall" aria-pressed="false">Walls</button>
+    </div>
+    <div class="grid" id="grid">
+      <figure data-cat="fence"><button class="ph" type="button"><img src="img/g-cherry.jpg" alt="Cherry blossoms and Mount Fuji painted on a wooden fence" loading="lazy"></button><figcaption><b>Cherry blossoms and Mt. Fuji</b>Fence mural</figcaption></figure>
+      <figure data-cat="garage"><button class="ph" type="button"><img src="img/g-heron.jpg" alt="A heron flying over a pond with water lilies, painted on a garage door" loading="lazy"></button><figcaption><b>Heron over the pond</b>Garage door, The Grove at Woodlake</figcaption></figure>
+      <figure data-cat="fence"><button class="ph" type="button"><img src="img/g-tulips.jpg" alt="A field of colourful tulips painted around the corner of a fence" loading="lazy"></button><figcaption><b>Tulip field</b>Fence mural</figcaption></figure>
+      <figure data-cat="wall"><button class="ph" type="button"><img src="img/g-yosemite.jpg" alt="A valley with a waterfall, deer and a raccoon painted on a backyard wall" loading="lazy"></button><figcaption><b>Valley and waterfall</b>Backyard wall mural</figcaption></figure>
+      <figure data-cat="garage"><button class="ph" type="button"><img src="img/g-leaves.jpg" alt="Green, blue and yellow leaves painted on a double garage door" loading="lazy"></button><figcaption><b>Leaves in motion</b>Double garage door, The Grove at Woodlake</figcaption></figure>
+      <figure data-cat="fence"><button class="ph" type="button"><img src="img/g-sunflowers.jpg" alt="Sunflowers, lavender and butterflies painted on a fence" loading="lazy"></button><figcaption><b>Sunflowers and butterflies</b>Fence mural</figcaption></figure>
+      <figure data-cat="garage"><button class="ph" type="button"><img src="img/g-cranes.jpg" alt="Two cranes on a pond, painted on a double garage door" loading="lazy"></button><figcaption><b>Two cranes</b>Double garage door, The Grove at Woodlake</figcaption></figure>
+      <figure data-cat="fence"><button class="ph" type="button"><img src="img/g-cliffs.jpg" alt="Ocean cliffs and daisies painted on a fence panel" loading="lazy"></button><figcaption><b>Ocean cliffs</b>Fence mural</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="head">
+      <h2 class="u">What clients say</h2>
+      <p class="lede"><b>5.0</b> from 9 reviews on Thumbtack. These are real reviews from real clients.</p>
+    </div>
+    <div class="revs">
+      <figure class="rev"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Vitaliy and his assistant did an incredible job for me, they made some adjustments to my idea and it was wow, my kids love it, I RECOMMEND</blockquote><figcaption><b>Jenifer B.</b> · Jun 2025</figcaption></figure>
+      <figure class="rev"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Vitalii and his colleague did an amazing job painting a few walls in my home! They understood exactly what I wanted and brought it to life beautifully. Super professional, easy to work with, and the results were perfect. I’ll definitely be calling them again.</blockquote><figcaption><b>Nataliia D.</b> · Jun 2025</figcaption></figure>
+      <figure class="rev"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Vitalii organized everything really well, we didnt have to worry about anything. Anastasia did an amazing job with the painting, it turned out beautiful. Overall great team, very happy with the result!</blockquote><figcaption><b>John H.</b> · Nov 2026</figcaption></figure>
+      <figure class="rev"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Very satisfied with the work! The wall painting turned out absolutely wonderful – neat, creative, and tasteful. The job was done professionally and with great attention to detail. The result exceeded expectations. Highly recommend!</blockquote><figcaption><b>Jeno T.</b> · Jul 2025</figcaption></figure>
+      <figure class="rev"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Great work! The murals are beautiful and very well painted. I love how everything turned out. They really add color and character to my home. Highly recommend!</blockquote><figcaption><b>Bernard B.</b> · Sep 2026</figcaption></figure>
+      <figure class="rev"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Absolutely stunning! I’m speechless!</blockquote><figcaption><b>James A.</b> · Nov 2026</figcaption></figure>
+    </div>
+    <p style="margin-top:20px"><a class="btn ghost" href="https://www.thumbtack.com/ca/citrus-heights/handyman/artvit/service/546851373138903052" target="_blank" rel="noopener">Read all reviews on Thumbtack</a></p>
+  </section>
+</div>
+
+<div class="alt bleed" id="preview" style="margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr))">
+  <div class="wrap">
+    <section style="scroll-margin-top:72px">
+      <div class="head">
+        <h2 class="u">Try an idea on a wall</h2>
+        <p class="lede">Got a picture of a mural you like? Add it and drag the line to see it on an empty wall. It is only a rough idea. The real design is something we create together with you.</p>
+      </div>
+      <div class="pv-grid">
+        <div>
+          <div class="stage" id="stage">
+            <canvas id="cvBefore" width="1200" height="800" role="img" aria-label="An empty wall"></canvas>
+            <canvas id="cvAfter" width="1200" height="800" role="img" aria-label="The same wall with the picture on it"></canvas>
+            <span class="tag l">With your picture</span><span class="tag r">Empty wall</span>
+            <div class="grip" id="grip"><i aria-hidden="true">&#8596;</i></div>
+            <input type="range" id="slide" min="0" max="100" value="64" aria-label="Reveal the picture on the wall. Move left or right.">
+          </div>
+          <p class="note" style="margin-top:10px" id="pvNote">This is an example. Add your own picture to see it on the wall.</p>
+        </div>
+        <div class="pv-side">
+          <div>
+            <h3>1. Add your picture</h3>
+            <p class="note">A photo of a mural you like, a drawing, anything you would like on your wall. You can also drop a picture onto the wall.</p>
+            <div class="pv-actions">
+              <label class="btn small" for="ideaFile" style="cursor:pointer">Add a picture</label>
+              <input id="ideaFile" type="file" accept="image/*" hidden>
+              <button class="btn ghost small" type="button" id="ideaReset" hidden>Back to the example</button>
+            </div>
+          </div>
+          <div class="size">
+            <label for="sizeRange">2. Make it bigger or smaller</label>
+            <input id="sizeRange" type="range" min="50" max="100" value="100">
+          </div>
+          <p class="note">This wall is just a standard empty wall. Your real wall is different. Photos of your real wall go into the request form below.</p>
+          <div><a class="btn small" href="#request">Request this mural</a></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="how">
+    <div class="head"><h2 class="u">How it works</h2></div>
+    <ol class="steps">
+      <li><div><h3>Tell us your idea</h3><p>Send photos of the place and describe what you would like on it.</p></div></li>
+      <li><div><h3>We design it with you</h3><p>We look at your photos, suggest ideas and agree on the design together. Then we send you a price.</p></div></li>
+      <li><div><h3>We paint it</h3><p>We come to you and paint it by hand. Your wall, your story.</p></div></li>
+    </ol>
+  </section>
+</div>
+
+<div class="bleed" style="margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <section>
+      <div class="about">
+        <img src="img/emblem.jpg" alt="V&amp;N emblem: a sunset over a mountain lake" width="640" height="640" loading="lazy">
+        <div class="txt">
+          <h2 class="u">Painters, not just a paint job</h2>
+          <p class="lede">We are VIT NAS, a small team of muralists with 15 years of painting experience. We paint for homeowners, apartment communities and businesses around Sacramento.</p>
+          <p class="lede">Every mural starts with a conversation. We do not just paint what we are handed. We help you choose the design, so you end up with something that is truly yours.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="quiz">
+    <div class="head">
+      <h2 class="u">Not sure what to paint?</h2>
+      <p class="lede">Answer three quick questions and we will suggest an idea to start from.</p>
+    </div>
+    <div class="quiz" id="quizBox" aria-live="polite"></div>
+  </section>
+
+  <section id="request">
+    <div class="head">
+      <h2 class="u">Request a mural</h2>
+      <p class="lede">Tell us about your wall and send a few photos. We will get back to you with ideas and a price.</p>
+    </div>
+    <div class="quiz" style="gap:14px">
+      <p class="note">It takes about two minutes. Only your name and phone are required.</p>
+      <div class="acts" style="display:flex;flex-wrap:wrap;gap:10px">
+        <a class="btn" href="https://tally.so/r/e5alL0" target="_blank" rel="noopener">Open the request form</a>
+      </div>
+      <p class="note">Prefer to talk? Call or text <span id="phoneText"></span>, or write to <span class="mail" id="mailText"></span>.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="head"><h2 class="u">Questions</h2></div>
+    <div class="faq">
+      <details><summary>What do you paint?</summary><p>Fences, garage doors, house walls, business walls and other surfaces. If you have a wall you would like to turn into something special, ask us.</p></details>
+      <details><summary>Do I need a design ready?</summary><p>No. We help you choose and shape the design together. You can bring pictures you like, or just describe what you have in mind.</p></details>
+      <details><summary>How much does a mural cost?</summary><p>Every wall is different, so we work out the price ourselves after we see your photos and your idea. We send it to you.</p></details>
+      <details><summary>What do you need from me?</summary><p>Photos of the wall, the approximate size and a short description of what you would like painted.</p></details>
+      <details><summary>Where do you work?</summary><p>Sacramento, Citrus Heights and the area around. Further away? Ask us.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <a class="brand" href="#top"><img src="img/emblem.jpg" alt="" width="52" height="52">VIT NAS</a>
+    <span>Murals and wall art · Sacramento, Citrus Heights and around</span>
+    <span id="footContact"></span>
+  </footer>
+</div>
+
+<dialog id="lb" aria-label="Photo"><button type="button" id="lbClose">Close</button><img id="lbImg" alt=""></dialog>
+
+<script>
+(function(){
+  /* ---- contact details: change here ---- */
+  var EMAIL = "vitnasmur@gmail.com";
+  var PHONE = "(916) 955-0484";            // shown in the footer and after a request is prepared
+  var W = 1200, H = 800;
+
+  var $ = function(id){return document.getElementById(id)};
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  $("mailText").textContent = EMAIL;
+  $("phoneText").textContent = PHONE;
+  $("footContact").textContent = PHONE ? (EMAIL + " · " + PHONE) : EMAIL;
+
+  /* ---- menu ---- */
+  var nav=$("nav"), mb=$("menuBtn");
+  mb.addEventListener("click",function(){var o=nav.classList.toggle("open"); mb.setAttribute("aria-expanded",o?"true":"false")});
+  nav.addEventListener("click",function(e){if(e.target.tagName==="A"){nav.classList.remove("open"); mb.setAttribute("aria-expanded","false")}});
+
+  /* ---- gallery filter and lightbox ---- */
+  var tabs=$("tabs");
+  tabs.addEventListener("click",function(e){
+    var b=e.target.closest(".tab"); if(!b) return;
+    tabs.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-pressed",t===b?"true":"false")});
+    var f=b.getAttribute("data-f");
+    document.querySelectorAll("#grid figure").forEach(function(fig){fig.hidden = !(f==="all"||fig.getAttribute("data-cat")===f)});
+  });
+  var lb=$("lb"), lbImg=$("lbImg");
+  $("grid").addEventListener("click",function(e){
+    var p=e.target.closest(".ph"); if(!p||!lb.showModal) return;
+    var im=p.querySelector("img"); lbImg.src=im.src; lbImg.alt=im.alt; lb.showModal();
+  });
+  $("lbClose").addEventListener("click",function(){lb.close()});
+  lb.addEventListener("click",function(e){if(e.target===lb) lb.close()});
+
+  /* ---- preview: standard empty wall ---- */
+  var stage=$("stage"), slide=$("slide"), cvB=$("cvBefore"), cvA=$("cvAfter");
+  var ctxB=cvB.getContext("2d"), ctxA=cvA.getContext("2d");
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function makeWall(){
+    var c=document.createElement("canvas"); c.width=W; c.height=H; var x=c.getContext("2d"), r=rng(11);
+    var wy=Math.round(H*0.88);
+    var g=x.createLinearGradient(0,0,0,wy); g.addColorStop(0,"#E9E4D9"); g.addColorStop(1,"#D9D3C6"); x.fillStyle=g; x.fillRect(0,0,W,wy);
+    for(var i=0;i<9000;i++){var v=r()<0.5; x.fillStyle=v?"rgba(80,70,55,"+(0.02+r()*0.04)+")":"rgba(255,255,255,"+(0.04+r()*0.07)+")"; x.fillRect(r()*W,r()*wy,1+r()*2.2,1+r()*2.2)}
+    var bb=Math.round(H*0.075);
+    x.fillStyle="#F3F0E8"; x.fillRect(0,wy-bb,W,bb);
+    x.fillStyle="rgba(60,50,40,.18)"; x.fillRect(0,wy-bb,W,2);
+    var sh=x.createLinearGradient(0,wy-bb-22,0,wy-bb); sh.addColorStop(0,"rgba(0,0,0,0)"); sh.addColorStop(1,"rgba(0,0,0,.10)"); x.fillStyle=sh; x.fillRect(0,wy-bb-22,W,22);
+    var fl=x.createLinearGradient(0,wy,0,H); fl.addColorStop(0,"#9A9384"); fl.addColorStop(1,"#7F7869"); x.fillStyle=fl; x.fillRect(0,wy,W,H-wy);
+    var v2=x.createRadialGradient(W/2,H*0.42,H*0.2,W/2,H*0.5,W*0.7); v2.addColorStop(0,"rgba(255,255,255,.18)"); v2.addColorStop(1,"rgba(0,0,0,.14)"); x.fillStyle=v2; x.fillRect(0,0,W,H);
+    return c;
+  }
+  var wall=makeWall();
+
+  var example=new Image(); example.onload=render; example.src="img/mural-cherry.jpg";
+  var idea=null, ideaName="", ideaUrl=null, scale=1;
+  function rr(ctx,x,y,w,h,r){ctx.beginPath(); if(ctx.roundRect){ctx.roundRect(x,y,w,h,r)}else{ctx.rect(x,y,w,h)}}
+  function render(){
+    ctxB.clearRect(0,0,W,H); ctxB.drawImage(wall,0,0);
+    ctxA.clearRect(0,0,W,H); ctxA.drawImage(wall,0,0);
+    var m=idea||example; if(!m||!m.complete||!m.naturalWidth) return;
+    var asp=m.naturalWidth/m.naturalHeight, maxW=W*0.8*scale, maxH=H*0.66*scale;
+    var mw=maxW, mh=mw/asp; if(mh>maxH){mh=maxH; mw=mh*asp}
+    var x=(W-mw)/2, y=H*0.40-mh/2;
+    ctxA.save(); rr(ctxA,x,y,mw,mh,6); ctxA.clip();
+    ctxA.drawImage(m,x,y,mw,mh);
+    ctxA.globalCompositeOperation="multiply"; ctxA.globalAlpha=0.35; ctxA.drawImage(wall,0,0);
+    ctxA.restore();
+    ctxA.save(); rr(ctxA,x,y,mw,mh,6); ctxA.lineWidth=2; ctxA.strokeStyle="rgba(0,0,0,.12)"; ctxA.stroke(); ctxA.restore();
+  }
+  render();
+
+  /* slider */
+  var interacted=false, raf=null;
+  function setPos(v){stage.style.setProperty("--pos",v+"%"); slide.value=v}
+  slide.addEventListener("input",function(){interacted=true; if(raf){cancelAnimationFrame(raf);raf=null} setPos(slide.value)});
+  if("IntersectionObserver" in window && !reduce){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(!e.isIntersecting) return; io.disconnect(); if(interacted) return;
+        var t0=null; setPos(0);
+        (function step(ts){ if(interacted) return; if(t0===null) t0=ts;
+          var p=Math.min(1,(ts-t0)/1500), ease=1-Math.pow(1-p,3); setPos(Math.round(64*ease*10)/10);
+          if(p<1) raf=requestAnimationFrame(step) })(performance.now());
+      });
+    },{threshold:0.6});
+    io.observe(stage);
+  }
+
+  /* add the picture */
+  var iReset=$("ideaReset");
+  function loadIdea(f){
+    if(!f||!/^image\//.test(f.type)){$("pvNote").textContent="Please choose a picture (a photo or an image file)."; return}
+    var url=URL.createObjectURL(f), img=new Image();
+    img.onload=function(){
+      if(ideaUrl) URL.revokeObjectURL(ideaUrl);
+      ideaUrl=url; idea=img; ideaName=f.name; iReset.hidden=false; interacted=true; if(raf){cancelAnimationFrame(raf);raf=null} setPos(64);
+      $("pvNote").textContent="Your picture on a standard wall. Drag the line to compare. This is only a rough idea."; render();
+    };
+    img.onerror=function(){URL.revokeObjectURL(url); $("pvNote").textContent="That file could not be opened. Please try another picture."};
+    img.src=url;
+  }
+  $("ideaFile").addEventListener("change",function(){loadIdea(this.files&&this.files[0]); this.value=""});
+  iReset.addEventListener("click",function(){ if(ideaUrl){URL.revokeObjectURL(ideaUrl);ideaUrl=null} idea=null; ideaName=""; iReset.hidden=true; $("pvNote").textContent="This is an example. Add your own picture to see it on the wall."; render() });
+  $("sizeRange").addEventListener("input",function(){scale=this.value/100; render()});
+  ["dragenter","dragover"].forEach(function(n){stage.addEventListener(n,function(e){e.preventDefault(); stage.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(n){stage.addEventListener(n,function(e){e.preventDefault(); stage.classList.remove("over")})});
+  stage.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadIdea(f)});
+
+  /* ---- quiz ---- */
+  var Q=[
+    {q:"What would you like us to paint?",key:"surface",opts:[["A fence","Fence"],["A garage door","Garage door"],["A house wall","House wall (outside)"],["A business wall","Business wall"]]},
+    {q:"What feeling should it give?",key:"mood",opts:[["Calm and peaceful","Calm and soft"],["Bold and bright","Bright and bold"],["Fun and playful","Playful"],["Clean and elegant","Elegant and simple"]]},
+    {q:"What do you love most?",key:"subj",opts:[["Nature and landscapes","Landscape"],["Flowers and gardens","Flowers"],["The sea and sunsets","Sea and sunsets"],["Patterns and shapes","Abstract or patterns"],["Streets and cities","City or street"]]}
+  ];
+  var CLOSE={"Landscape":["img/g-yosemite.jpg","Valley and waterfall"],"Flowers":["img/g-sunflowers.jpg","Sunflowers and butterflies"],"Sea and sunsets":["img/g-cliffs.jpg","Ocean cliffs"],"Abstract or patterns":["img/g-leaves.jpg","Leaves in motion"]};
+  var PAL={"Calm and soft":"soft blues, greens and warm light","Bright and bold":"bright, saturated colours","Playful":"lots of colour and small surprises to find","Elegant and simple":"a limited palette and clean shapes"};
+  var MW={"Calm and soft":"calm","Bright and bold":"bold","Playful":"playful","Elegant and simple":"elegant"};
+  var NOUN={"Landscape":"landscape","Flowers":"flower garden","Sea and sunsets":"seascape at sunset","Abstract or patterns":"pattern of shapes","City or street":"street scene"};
+  var SURF={"Fence":"fence","Garage door":"garage door","House wall (outside)":"house wall","Business wall":"business wall"};
+  var ans={}, step=0, qb=$("quizBox");
+  function el(tag,cls,text){var e=document.createElement(tag); if(cls) e.className=cls; if(text) e.textContent=text; return e}
+  function renderQuiz(){
+    qb.textContent="";
+    if(step<Q.length){
+      var q=Q[step];
+      qb.appendChild(el("p","qmeta","Question "+(step+1)+" of "+Q.length));
+      qb.appendChild(el("h3",null,q.q));
+      var box=el("div","opts");
+      q.opts.forEach(function(o){
+        var b=el("button","pick",o[0]); b.type="button";
+        b.addEventListener("click",function(){ans[q.key]=o[1]; step++; renderQuiz()});
+        box.appendChild(b);
+      });
+      qb.appendChild(box);
+      if(step>0){var back=el("button","btn ghost small","Back"); back.type="button"; back.style.justifySelf="start"; back.addEventListener("click",function(){step--; renderQuiz()}); qb.appendChild(back)}
+      return;
+    }
+    var c=CLOSE[ans.subj], res=el("div","res"+(c?" has-img":""));
+    if(c){var im=el("img"); im.src=c[0]; im.alt=c[1]; im.loading="lazy"; res.appendChild(im)}
+    var side=el("div"); side.style.display="grid"; side.style.gap="14px";
+    side.appendChild(el("p","qmeta","Your idea"));
+    side.appendChild(el("p","big","A "+MW[ans.mood]+" "+NOUN[ans.subj]+" on your "+SURF[ans.surface]+", in "+PAL[ans.mood]+"."));
+    if(c) side.appendChild(el("p","note","The closest thing in our work: "+c[1]+"."));
+    side.appendChild(el("p","note","This is only a starting point. We shape the real design together with you."));
+    var acts=el("div","acts");
+    var use=el("a","btn","Request this idea"); use.href="https://tally.so/r/e5alL0"; use.target="_blank"; use.rel="noopener";
+    var again=el("button","btn ghost","Start again"); again.type="button"; again.addEventListener("click",function(){ans={}; step=0; renderQuiz()});
+    acts.appendChild(use); acts.appendChild(again); side.appendChild(acts); res.appendChild(side); qb.appendChild(res);
+  }
+  renderQuiz();
+
+  })();
+</script>
+
+</body></html>
