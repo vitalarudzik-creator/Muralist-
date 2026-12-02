@@ -98,7 +98,7 @@ details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding
 
 <div class="app">
   <header>
-    <div class="brand"><b>Polaris Sportsman 500 EFI</b><span>схема розбирання · AWD · ~2006–2013</span></div>
+    <div class="brand"><b>Polaris Sportsman 500 H.O.</b><span>схема розбирання · AWD · ~2007–2008</span></div>
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" autocomplete="off" placeholder="Напиши деталь: поршень, свічка, ремінь…" aria-label="Пошук деталі">
@@ -132,7 +132,7 @@ details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding
         <h2>Усі деталі</h2>
         <div id="tree"></div>
       </section>
-      <p class="disclaim">Це схематична модель: розташування і порядок розбирання показані приблизно, щоб зрозуміти, що за чим стоїть. Розміри болтів, моменти затягування й об'єми рідин бери з сервісного мануалу на свій рік (номер VIN на рамі зліва спереду).</p>
+      <p class="disclaim">Це схематична модель: розташування і порядок розбирання показані приблизно, щоб зрозуміти, що за чим стоїть. Розміри болтів, моменти затягування й об'єми рідин бери з сервісного мануалу на свій рік (17-значний VIN на рамі спереду зліва, внизу: 10-й символ — рік, 7 = 2007, 8 = 2008).</p>
     </aside>
   </div>
 </div>
@@ -216,8 +216,8 @@ const P=[
  warn:"Бензин: без вогню, без куріння, на вулиці."},
 {id:'fuel_pump',n:'Паливний насос (у баку)',en:'Fuel pump',k:'бензонасос насос топливный',grp:'fuel',deps:['fuel_tank'],carry:'fuel_tank',out:[0,4,0],
  g:[C(3.5,8.0,1.0,0.45,1.8,'y',12)],
- off:["Бак знятий і порожній.","Відкрути гвинти або кільце фланця насоса зверху бака.","Обережно витягни насос разом із поплавком датчика рівня."],on:["Нова прокладка фланця, інакше тектиме бензин."],tools:"головка 8 мм / знімач кільця"},
-{id:'throttle_body',n:'Дросельна заслінка і форсунка',en:'Throttle body + injector (EFI)',k:'дроссель инжектор форсунка карбюратор впуск',grp:'fuel',deps:['seat','fuel_tank'],out:[0,4,0],
+ note:"Тільки для версії з інжектором (EFI). На карбюраторній H.O. насоса в баку немає: бензин іде самопливом через паливний кран.",off:["Бак знятий і порожній.","Відкрути гвинти або кільце фланця насоса зверху бака.","Обережно витягни насос разом із поплавком датчика рівня."],on:["Нова прокладка фланця, інакше тектиме бензин."],tools:"головка 8 мм / знімач кільця"},
+{id:'throttle_body',n:'Дросельна заслінка / карбюратор',en:'Throttle body (EFI) / carburetor (H.O.)',note:"Тут показано версію з інжектором. Якщо в тебе карбюратор: додатково злий поплавкову камеру через гвинт знизу, від'єднай трос або важіль підсосу (choke) і шланг від паливного крана.",k:'дроссель инжектор форсунка карбюратор впуск',grp:'fuel',deps:['seat','fuel_tank'],out:[0,4,0],
  g:[C(-0.5,6.8,0,0.45,0.8,'x',12),C(-0.3,7.35,0,0.12,0.6,'y',8)],
  off:["Відключи акумулятор.","Від'єднай роз'єми датчика дроселя (TPS) і форсунки.","Зніми паливну трубку з форсунки — буде трохи бензину.","Від'єднай трос газу.","Послаб хомути на патрубках, витягни корпус."],
  on:["Патрубки до упору, хомути затягни.","Трос газу: ручка має повертатися сама, без заїдання."],tools:"викрутки, головка 8 мм"},
@@ -469,7 +469,7 @@ function ui(){
   h+= off? '<h4>Як поставити</h4>'+li(p.on)+'<h4>Як знімали</h4>'+li(p.off) : '<h4>Як зняти</h4>'+li(p.off)+'<h4>Як поставити назад</h4>'+li(p.on);
   h+='<h4>Інструмент</h4><p>'+esc(p.tools)+'</p>';if(p.note)h+='<p class="empty">'+esc(p.note)+'</p>';
   h+='</div>';
-  const q=encodeURIComponent('Polaris Sportsman 500 EFI '+p.en);
+  const q=encodeURIComponent('Polaris Sportsman 500 HO 2008 '+p.en);
   h+='<div class="ext"><a href="https://www.youtube.com/results?search_query='+q+'+removal" target="_blank" rel="noopener">Відео на YouTube ↗</a><a href="https://www.google.com/search?tbm=isch&q='+q+'" target="_blank" rel="noopener">Фото деталі ↗</a><a href="https://www.google.com/search?q='+q+'+parts+diagram" target="_blank" rel="noopener">Каталог запчастин ↗</a></div>';
   h+='</div>';d.innerHTML='<h2>Деталь</h2>'+h;}
  // stack
