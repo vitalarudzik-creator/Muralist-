@@ -48,6 +48,15 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-botto
 .tools button{pointer-events:auto;border:1px solid var(--rule);background:var(--paper);padding:6px 10px;border-radius:4px;cursor:pointer;font-size:13px}
 .tools button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tools .sep{flex-basis:100%;height:0}
+.tools button.run{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.cycle{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:min(560px,94%);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;pointer-events:none}
+.cycle .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cycle .segs span{font-family:var(--f-head);font-weight:600;font-size:13px;text-align:center;padding:4px 2px;border-radius:4px;background:var(--stage-2);color:var(--ink-soft)}
+.cycle .segs span.on{background:var(--accent);color:#fff}
+.cycle p{margin:6px 2px 0;font-size:13px;line-height:1.35}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-weight:600;font-size:15px;pointer-events:none;max-width:86%;text-align:center}
+.toast.bad{background:#c62828;color:#fff}
+.syschips .chip{font-weight:500}
 .hint{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);pointer-events:none;max-width:40%}
 .legend{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:3px;font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);pointer-events:none;text-align:right}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-left:6px}
@@ -136,6 +145,8 @@ details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding
       <div class="legend" id="legend"></div>
       <div class="stepbadge" id="badge" hidden></div>
       <div class="tag" id="tag" hidden></div>
+      <div class="cycle" id="cycle" hidden></div>
+      <div class="toast" id="toast" hidden></div>
       <div class="tools">
         <button data-view="iso">3/4</button><button data-view="left">Зліва</button><button data-view="right">Справа</button><button data-view="front">Спереду</button><button data-view="top">Зверху</button>
         <span class="sep"></span>
@@ -143,11 +154,17 @@ details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding
         <button id="sketch" aria-pressed="false">Ескіз (економ)</button>
         <button id="hideOff" aria-pressed="false">Сховати зняте</button>
         <button id="allOff">Розібрати все</button><button id="allOn">Зібрати все</button>
+        <span class="sep"></span>
+        <button id="engBtn" class="run">▶ Запустити двигун</button><button id="speedBtn" hidden>Швидкість: повільно</button><button id="cutBtn" aria-pressed="false">Розріз двигуна</button>
       </div>
     </div>
     <aside id="aside">
       <section id="guideBox" hidden></section>
       <section id="detail"></section>
+      <section class="syschips">
+        <h2>Системи</h2>
+        <div class="chips" id="sysChips"></div>
+      </section>
       <section>
         <h2>Що не так?</h2>
         <div class="chips" id="chips"></div>
@@ -228,8 +245,8 @@ const OV={
 };
 
 /* ================= geometry helpers ================= */
-let G=null;
-function put(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);m.userData.orig=mat;G.add(m);return m;}
+let G=null,TAG=null;
+function put(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);m.userData.orig=mat;if(TAG)m.userData.anim=TAG;G.add(m);return m;}
 function ori(g,ax){if(ax==='z')g.rotateX(Math.PI/2);else if(ax==='x')g.rotateZ(-Math.PI/2);return g;}
 function rbox(w,h,d,mat,pos,r=.12,rot){r=Math.max(.004,Math.min(r,w/2-.002,h/2-.002,d/2-.002));return put(new THREE.RoundedBoxGeometry(w,h,d,3,r),mat,pos,rot);}
 function cyl(r,h,mat,pos,ax='y',seg=24,rTop,rot,open){return put(ori(new THREE.CylinderGeometry(rTop??r,r,h,seg,1,!!open),ax),mat,pos,rot);}
@@ -389,9 +406,9 @@ const P=[
  what:"Охолоджує двигун: антифриз іде через соти, вентилятор їх обдуває.",
  b:()=>{put(new THREE.BoxGeometry(.3,2.5,3.8),[MT.core,MT.core,MT.plastic,MT.plastic,MT.plastic,MT.plastic],[7.3,6.3,0]);
    rbox(.42,2.7,.3,MT.plastic,[7.3,6.3,2.02],.06);rbox(.42,2.7,.3,MT.plastic,[7.3,6.3,-2.02],.06);
-   cyl(1.15,.32,MT.plastic,[6.95,6.3,0],'x',36,undefined,undefined,true);cyl(.32,.3,MT.dark,[6.9,6.3,0],'x',20);
+   cyl(1.15,.32,MT.plastic,[6.95,6.3,0],'x',36,undefined,undefined,true);TAG='fan';cyl(.32,.3,MT.dark,[6.9,6.3,0],'x',20);
    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;rbox(.05,.85,.32,MT.plastic,[6.98,6.3+Math.sin(a)*.6,Math.cos(a)*.6],.02,[a,0,0]);}
-   tube([[7.1,7.3,1.2],[5,7.0,1.2],[2.8,6.9,.9],[2.0,6.7,.7]],.17,MT.rubber);tube([[7.1,5.3,-1.2],[4.5,4.3,-1.1],[2.4,4.4,-.8]],.17,MT.rubber);},
+   TAG=null;tube([[7.1,7.3,1.2],[5,7.0,1.2],[2.8,6.9,.9],[2.0,6.7,.7]],.17,MT.rubber);tube([[7.1,5.3,-1.2],[4.5,4.3,-1.1],[2.4,4.4,-.8]],.17,MT.rubber);},
  off:["Двигун ХОЛОДНИЙ. Не відкривай кришку радіатора на гарячому!","Злий антифриз у таз (нижній патрубок або зливна пробка).","Від'єднай роз'єм вентилятора.","Послаб хомути, зніми верхній і нижній патрубки.","Відкрути кріплення і зніми радіатор."],
  on:["Залий антифриз, вижени повітря: прогрій з відкритою пробкою і доливай.","Перевір, що вентилятор вмикається, коли двигун прогрівся."],tools:["викрутки","головки 8–10 мм","таз"]},
 {id:'exhaust_pipe',n:'Випускна труба (коліно)',en:'Exhaust header pipe',k:'выхлоп выхлопная труба коллектор',grp:'cool',deps:['side_R'],out:[0,0,6],
@@ -429,8 +446,8 @@ const P=[
  on:["Натягувач ставиться ПІСЛЯ розподільчого вала і зірочки.","Провернути колінвал рукою на 2 оберти і перевірити мітки."],tools:["головки 8–10 мм","плоска викрутка"]},
 {id:'camshaft',n:'Розподільчий вал і зірочка',en:'Camshaft + sprocket',k:'распредвал розпредвал грм зірочка цепь кулачки',grp:'eng',deps:['valve_cover','cam_tensioner'],out:[0,4,0],
  what:"Вал з кулачками: штовхає клапани, щоб вони відкривались у потрібний момент. Крутиться від ланцюга.",
- b:()=>{cyl(.16,2,MT.steel,[.8,6.85,0],'z',16);lobe(.8,6.85,-.35,1.2);lobe(.8,6.85,.35,2.6);gear(.8,6.85,-.85,.62,24,.12,MT.steel);
-   tube([[.8,7.47,-.85],[.3,6.6,-.85],[.25,4.5,-.85],[.8,4.0,-.85],[1.35,4.5,-.85],[1.3,6.6,-.85]],.05,MT.dark,true,6);},
+ b:()=>{TAG='cam';cyl(.16,2,MT.steel,[.8,6.85,0],'z',16);lobe(.8,6.85,-.35,1.2);lobe(.8,6.85,.35,2.6);gear(.8,6.85,-.85,.62,24,.12,MT.steel);
+   TAG='none';tube([[.8,7.47,-.85],[.3,6.6,-.85],[.25,4.5,-.85],[.8,4.0,-.85],[1.35,4.5,-.85],[1.3,6.6,-.85]],.05,MT.dark,true,6);TAG=null;},
  off:["Виставити поршень у ВМТ такту стиснення: провертай колінвал, поки мітки на зірочці не збіжуться з мітками на голівці.","Сфотографуй мітки!","Зніми натягувач.","Відкрути болти зірочки, зніми ланцюг. Підв'яжи ланцюг дротом, щоб не впав у двигун.","Зніми вал."],
  on:["Мітки ВМТ — точно як на фото. Помилка на 1 зуб = зігнуті клапани.","Провернути рукою 2 оберти — не має бути упору."],tools:["головки","дріт","маркер"],warn:"Найважливіше місце всього розбирання — мітки ГРМ."},
 {id:'cylinder_head',n:'Головка циліндра',en:'Cylinder head',k:'головка блока гбц голова',grp:'eng',deps:['valve_cover','camshaft','exhaust_pipe','throttle_body','spark_plug'],out:[0,5,0],
@@ -467,9 +484,9 @@ const P=[
  off:["Розводь замок кільця пальцями або знімачем, знімай по одному зверху вниз.","Запам'ятай порядок і бік: мітка «TOP» або крапка — вгору."],on:["Мітки вгору.","Замки кілець розведи під кутом, не в одну лінію."],tools:["знімач кілець або пальці"]},
 {id:'crankshaft',n:'Колінвал із шатуном',en:'Crankshaft + connecting rod',k:'коленвал шатун кривошип',grp:'eng',deps:['piston','stator','drive_clutch','starter','oil_filter'],out:[0,0,7],
  what:"Перетворює рух поршня вгору-вниз на обертання, яке йде на колеса.",
- b:()=>{const top=arc(.8,5.3,.32,0,180,10),bot=arc(.8,4.08,.52,180,360,14);ext(top.concat(bot),.3,MT.steel,0,.03,[circle(.8,5.3,.2,14),circle(.8,4.08,.26,16)]);
-   [-.35,.35].forEach(z=>ext(arc(.8,3.7,.95,200,340,14).concat(arc(.8,4.08,.42,20,160,10)),.26,MT.steel,z,.03));
-   cyl(.25,.9,MT.steel,[.8,4.08,0],'z',16);cyl(.28,4.6,MT.steel,[.8,3.7,0],'z',20);},
+ b:()=>{TAG='rod';const top=arc(.8,5.3,.32,0,180,10),bot=arc(.8,4.08,.52,180,360,14);ext(top.concat(bot),.3,MT.steel,0,.03,[circle(.8,5.3,.2,14),circle(.8,4.08,.26,16)]);
+   TAG='crank';[-.35,.35].forEach(z=>ext(arc(.8,3.7,.95,200,340,14).concat(arc(.8,4.08,.42,20,160,10)),.26,MT.steel,z,.03));
+   cyl(.25,.9,MT.steel,[.8,4.08,0],'z',16);cyl(.28,4.6,MT.steel,[.8,3.7,0],'z',20);TAG=null;},
  off:["Це капітальний ремонт: двигун знімають з рами.","Двигун розбирають на дві половини.","Без досвіду і мануалу краще віддати в сервіс."],on:["Тільки за мануалом: зазори, нові сальники і підшипники."],tools:["повний набір","знімачі","прес"],warn:"Рівень «сервіс». Самому — тільки з мануалом і досвідом."},
 
 /* ---------------- PVT ---------------- */
@@ -525,7 +542,7 @@ function buildFixed(){
  });
  tube([[9.6,5.5,-2.2],[10.5,5.8,-2],[10.75,6.6,-1.6],[10.75,6.6,1.6],[10.5,5.8,2],[9.6,5.5,2.2]],.13,F);
  tube([[-9.8,5.4,-2.4],[-10.7,5.8,-2.2],[-10.9,6.6,-1.8],[-10.9,6.6,1.8],[-10.7,5.8,2.2],[-9.8,5.4,2.4]],.13,F);
- rbox(3.6,2.2,2.6,MT.alu,[.3,3.7,0],.4);rbox(2,2,2.4,MT.alu,[-2.8,3.7,-.2],.3);
+ {const a=rbox(3.6,2.2,2.6,MT.alu,[.3,3.7,0],.4);a.userData.cut=true;a.userData.sys='eng';const b2=rbox(2,2,2.4,MT.alu,[-2.8,3.7,-.2],.3);b2.userData.cut=true;b2.userData.sys='pvt';}
  rbox(1.5,1.4,1.6,MT.alu,[-6.45,3.1,0],.3);rod([-3.7,3.3,0],[-5.8,3.1,0],.13,MT.steel);rod([1.9,3.1,0],[5.8,3.0,0],.13,MT.steel);
  rbox(2.7,.1,3,MT.plastic,[-1.9,6.95,0],.03);rbox(.1,.7,3,MT.plastic,[-3.2,7.3,0],.03);rbox(.1,.7,3,MT.plastic,[-.6,7.3,0],.03);
  rbox(2.7,.7,.1,MT.plastic,[-1.9,7.3,1.5],.03);rbox(2.7,.7,.1,MT.plastic,[-1.9,7.3,-1.5],.03);
@@ -562,10 +579,47 @@ P.forEach(p=>{G=new THREE.Group();p.obj=G;p.b();p.meshes=G.children.filter(o=>o.
  const box=new THREE.Box3().setFromObject(G);p.center=box.getCenter(V3());p.radius=box.getBoundingSphere(new THREE.Sphere()).radius;
  p.cur=V3();p.from=V3();p.to=V3();scene.add(G);});
 document.getElementById('loading').remove();
+const ANIMP={crankshaft:'crank',piston:'piston',piston_rings:'piston',piston_pin:'piston',valve_in:'vin',valve_ex:'vex',camshaft:'cam',drive_clutch:'drive',driven_clutch:'driven'};
+const animMeshes=[];
+P.forEach(p=>p.meshes.forEach(m=>{if(!m.userData.anim&&ANIMP[p.id])m.userData.anim=ANIMP[p.id];
+ if(m.userData.anim&&m.userData.anim!=='none'){m.updateMatrix();m.userData.base=m.matrix.clone();m.matrixAutoUpdate=false;animMeshes.push(m);}}));
+const CUTP=new Set(['cylinder','cylinder_head','valve_cover','pvt_cover','belt','drive_clutch','driven_clutch','cam_tensioner','oil_tank','side_L']);
+P.forEach(p=>{if(CUTP.has(p.id))p.meshes.forEach(m=>m.userData.cut=true);});
+renderer.localClippingEnabled=true;
+const clipPlane=new THREE.Plane(V3(0,0,1),.02),clipCache=new Map();
+function clipped(mat){if(Array.isArray(mat))return mat.map(clipped);let c=clipCache.get(mat);if(!c){c=mat.clone();c.clippingPlanes=[clipPlane];clipCache.set(mat,c);}return c;}
+OV.bad=new THREE.MeshBasicMaterial({color:'#d32f2f',transparent:true,opacity:.6,depthTest:false,depthWrite:false});
+
+/* ---- running engine ---- */
+const eng={on:false,theta:0,speed:.6,last:0,stroke:-1};
+const spark=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),new THREE.MeshBasicMaterial({color:'#ffb347',transparent:true,opacity:0,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));
+spark.position.set(.8,5.95,0);spark.visible=false;spark.renderOrder=20;scene.add(spark);
+const ZA=V3(0,0,1),XA=V3(1,0,0);
+function rotAbout(cx,cy,cz,axis,ang){const a=new THREE.Matrix4().makeTranslation(cx,cy,cz);a.multiply(new THREE.Matrix4().makeRotationAxis(axis,ang));return a.multiply(new THREE.Matrix4().makeTranslation(-cx,-cy,-cz));}
+const STROKES=[['Впуск','Поршень іде вниз. Впускний клапан відкритий — в циліндр засмоктується повітря, а форсунка бризкає бензин.'],
+ ['Стиснення','Обидва клапани закриті. Поршень іде вгору і стискає суміш повітря з бензином.'],
+ ['Робочий хід','Свічка дає іскру — суміш спалахує і з силою штовхає поршень вниз. Саме тут народжується сила, що крутить колеса.'],
+ ['Випуск','Випускний клапан відкритий. Поршень іде вгору і виштовхує згорілі гази у вихлопну трубу.']];
+function applyEngine(){const th=eng.theta,r=.38,L=1.22,Cx=.8,Cy=3.7;
+ const Px=Cx+r*Math.sin(th),Py=Cy+r*Math.cos(th),Sy=Cy+r*Math.cos(th)+Math.sqrt(L*L-Math.pow(r*Math.sin(th),2)),dy=Sy-5.3;
+ const al=Math.atan2(Px-Cx,-(Py-Sy));
+ const ph=(((th%(4*Math.PI))+4*Math.PI)%(4*Math.PI))*180/Math.PI;
+ const lin=ph<200?.13*Math.sin(Math.PI*ph/200):0,lex=ph>500?.13*Math.sin(Math.PI*(ph-500)/220):0;
+ const T={crank:rotAbout(Cx,Cy,0,ZA,-th),
+  rod:new THREE.Matrix4().makeTranslation(Cx,Sy,0).multiply(new THREE.Matrix4().makeRotationZ(al)).multiply(new THREE.Matrix4().makeTranslation(-Cx,-5.3,0)),
+  piston:new THREE.Matrix4().makeTranslation(0,dy,0),cam:rotAbout(.8,6.85,0,ZA,-th/2),
+  vin:new THREE.Matrix4().makeTranslation(0,-lin,0),vex:new THREE.Matrix4().makeTranslation(0,-lex,0),
+  drive:rotAbout(2,4.2,0,ZA,-th),driven:rotAbout(-.8,4.4,0,ZA,-th*.6),fan:rotAbout(0,6.3,0,XA,th*.7)};
+ animMeshes.forEach(m=>m.matrix.multiplyMatrices(T[m.userData.anim],m.userData.base));
+ const sp=ph>=356&&ph<430?1-(ph-356)/74:0;
+ spark.visible=eng.on&&sp>0&&!isOff('cylinder_head')&&!isOff('piston')&&!isOff('spark_plug');spark.material.opacity=sp*.95;spark.scale.setScalar(.35+sp*.9);
+ const idx=Math.floor(ph/180)%4;if(eng.on&&idx!==eng.stroke){eng.stroke=idx;const c=document.getElementById('cycle');
+   c.innerHTML='<div class="segs">'+STROKES.map((s,i)=>'<span class="'+(i===idx?'on':'')+'">'+(i+1)+'. '+s[0]+'</span>').join('')+'</div><p>'+STROKES[idx][1]+'</p>';}}
+
 
 /* ================= state ================= */
 const removed=new Set();let stack=[];let sel=null,symSel=null,guide=null;
-let hideOff=false,xray=false,sketch=false;
+let hideOff=false,xray=false,sketch=false,cut=false,sysSel=null,game=null;
 const isOff=id=>removed.has(id);
 function offsetOf(p,v){v=v||V3();v.set(0,0,0);if(isOff(p.id))v.add(V3(...p.out));if(p.carry&&isOff(p.carry))v.add(offsetOf(byId[p.carry]));return v;}
 function routeOff(id){const out=[],seen=new Set();(function dfs(x){if(seen.has(x)||isOff(x))return;seen.add(x);byId[x].deps.forEach(dfs);out.push(x);})(id);return out;}
@@ -578,6 +632,7 @@ function requestRender(){if(!pending){pending=true;requestAnimationFrame(frame);
 const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(t){pending=false;
+ if(eng.on){const dt=Math.min(.05,(t-(eng.last||t))/1000);eng.last=t;eng.theta+=dt*eng.speed*Math.PI*2;applyEngine();requestRender();}
  if(anim){const k=Math.min(1,(t-anim.t0)/anim.dur),e=ease(k);P.forEach(p=>{p.cur.lerpVectors(p.from,p.to,e);p.obj.position.copy(p.cur);});
    if(k<1)requestRender();else{const cb=anim.cb;anim=null;cb&&cb();}}
  if(cam){const k=Math.min(1,(t-cam.t0)/cam.dur),e=ease(k);controls.target.lerpVectors(cam.t1,cam.t2,e);camera.position.lerpVectors(cam.p1,cam.p2,e);controls.update();if(k<1)requestRender();else cam=null;}
@@ -595,22 +650,25 @@ function overlayFor(m){if(!m.userData.ov){const o=m.isInstancedMesh?new THREE.In
   if(m.isInstancedMesh)o.instanceMatrix.copy(m.instanceMatrix);o.renderOrder=10;o.raycast=()=>{};
   if(m.isInstancedMesh){m.parent.add(o);}else m.add(o);m.userData.ov=o;}return m.userData.ov;}
 function edgesFor(m){if(!m.userData.edges&&!m.isInstancedMesh){const l=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,28),OV.ink);l.raycast=()=>{};m.add(l);m.userData.edges=l;}return m.userData.edges;}
-function baseMat(m,body,ghost){if(sketch)return OV.paper;if(ghost)return OV.ghost;if(xray&&body)return OV.glassBody;return m.userData.orig;}
+function baseMat(m,body,ghost){if(sketch)return OV.paper;let r;if(ghost)r=OV.ghost;else if(xray&&body)r=OV.glassBody;else r=m.userData.orig;return (cut&&m.userData.cut)?clipped(r):r;}
 function paint(){
  const cur=guide&&!guide.done?guide.steps[guide.i]:null,goal=guide?guide.target:null;
- const blockers=new Set(!guide&&sel&&!isOff(sel)?routeOff(sel).filter(x=>x!==sel):[]);
- const sym=new Set(symSel!==null&&!guide?SYM[symSel].ids:[]);
- P.forEach(p=>{const off=isOff(p.id);p.obj.visible=!(off&&hideOff);
-   let kind=null;if(guide){if(p.id===cur)kind='hot';else if(p.id===goal)kind='goal';}else{if(p.id===sel||sym.has(p.id))kind='hot';else if(blockers.has(p.id))kind='blk';}
-   const ghost=off&&!!guide&&p.id!==stack[stack.length-1];
+ const blockers=new Set(!guide&&!game&&sel&&!isOff(sel)?routeOff(sel).filter(x=>x!==sel):[]);
+ const sym=new Set(symSel!==null&&!guide&&!game?SYM[symSel].ids:[]);
+ P.forEach(p=>{const off=isOff(p.id);p.obj.visible=!(off&&hideOff&&!game);
+   let kind=null;
+   if(game){if(p.id===game.flash)kind='bad';else if(p.id===game.hint)kind='goal';}
+   else if(guide){if(p.id===cur)kind='hot';else if(p.id===goal)kind='goal';}
+   else{if(p.id===sel||sym.has(p.id))kind='hot';else if(blockers.has(p.id))kind='blk';}
+   const ghost=(off&&!!guide&&p.id!==stack[stack.length-1])||(!!sysSel&&p.grp!==sysSel);
    p.meshes.forEach(m=>{m.material=baseMat(m,p.grp==='body'&&!off,ghost);
-     if(m.userData.lug){m.visible=!sketch;if(m.userData.ov)m.userData.ov.visible=false;}
+     if(m.userData.lug)m.visible=!sketch;
      if(sketch)edgesFor(m);if(m.userData.edges)m.userData.edges.visible=sketch;
      if(kind&&!(m.userData.lug&&sketch)){const o=overlayFor(m);o.material=OV[kind];o.visible=true;}else if(m.userData.ov)m.userData.ov.visible=false;});});
- fixedG.children.forEach(m=>{if(!m.isMesh)return;if(m.userData.shadow){m.visible=!sketch;return;}m.material=baseMat(m,false);if(sketch)edgesFor(m);if(m.userData.edges)m.userData.edges.visible=sketch;});
+ fixedG.children.forEach(m=>{if(!m.isMesh)return;if(m.userData.shadow){m.visible=!sketch;return;}m.material=baseMat(m,false,!!sysSel&&m.userData.sys!==sysSel);if(sketch)edgesFor(m);if(m.userData.edges)m.userData.edges.visible=sketch;});
  legend();requestRender();}
 function applyTheme(){
- OV.hot.color.set(css('--accent'));OV.goal.color.set(css('--ok'));OV.blk.color.set(css('--block'));
+ OV.hot.color.set(css('--accent'));if(OV.bad)OV.bad.color.set('#d32f2f');OV.goal.color.set(css('--ok'));OV.blk.color.set(css('--block'));
  OV.paper.color.set(css('--paper'));OV.ink.color.set(css('--ink'));
  scene.background=new THREE.Color(sketch?css('--paper'):css('--stage'));scene.environment=sketch?null:envTex;requestRender();}
 
@@ -667,11 +725,15 @@ function ui(){
     '<p class="what"><b>Що це:</b> '+esc(p.what)+'</p>'+(p.warn?'<div class="warn">'+esc(p.warn)+'</div>':'')+
     '<div class="steps"><h4>'+(off?'Як зняти':'Як поставити')+'</h4>'+li(off?p.off:p.on)+'<h4>Інструмент</h4>'+toolsHTML(p)+(p.note?'<p class="empty">'+esc(p.note)+'</p>':'')+'</div>'+
     '<div class="acts"><button class="btn primary big" data-g="next">'+(off?'Зняв, далі →':'Поставив, далі →')+'</button><button class="btn" data-g="back"'+(guide.i===0?' disabled':'')+'>← Назад</button></div>'+links(p)+'</div>';}
- }else{gb.hidden=true;gb.innerHTML='';badge.hidden=true;}
+ }else if(game){gb.hidden=false;badge.hidden=false;badge.textContent='Збери сам · лишилось '+stack.length;
+  gb.innerHTML='<div class="card guide"><div class="gtop"><span class="gcount">ЗБЕРИ САМ</span><button class="gclose" data-g="gexit">вийти</button></div>'+
+   '<h3>Лишилось поставити: '+stack.length+'</h3><p class="what">Тапни на моделі зняту деталь, яку треба ставити <b>наступною</b>. Правильно — вона стане на місце. Рано — підсвітиться червоним і програма скаже, що поставити спочатку.</p>'+
+   '<p class="empty">Помилок: '+game.mistakes+'</p><div class="acts"><button class="btn primary big" data-g="ghint">Підказка</button></div></div>';}
+ else{gb.hidden=true;gb.innerHTML='';badge.hidden=true;}
 
  const d=$('#detail');
- if(guide){d.innerHTML='';}
- else if(!sel){d.innerHTML='<h2>Як цим користуватися</h2><ol class="howto"><li>Напиши в пошуку, яка деталь потрібна (або тапни її на моделі, або вибери проблему нижче).</li><li>Натисни <b>«Покажи по кроках»</b>.</li><li>Роби як на екрані і тисни <b>«Далі»</b>. Оранжеве — що знімаємо зараз, зелене — куди йдемо.</li><li>В кінці програма так само проведе назад — як зібрати.</li></ol>';}
+ if(guide||game){d.innerHTML='';}
+ else if(!sel){d.innerHTML='<h2>Як цим користуватися</h2><ol class="howto"><li>Напиши в пошуку, яка деталь потрібна (або тапни її на моделі, або вибери проблему нижче).</li><li>Натисни <b>«Покажи по кроках»</b>.</li><li>Роби як на екрані і тисни <b>«Далі»</b>. Оранжеве — що знімаємо зараз, зелене — куди йдемо.</li><li>В кінці програма так само проведе назад — як зібрати.</li></ol><div class="acts"><button class="btn primary big" data-run="1">▶ Подивись, як працює двигун</button></div>';}
  else{const p=byId[sel],off=isOff(p.id),route=off?[]:routeOff(p.id),before=route.slice(0,-1),onR=off?routeOn(p.id):[];
   const st=off?'<span class="pill off">знята</span>':before.length?'<span class="pill blk">спочатку зняти: '+before.length+'</span>':'<span class="pill on">можна знімати одразу</span>';
   let h='<div class="card"><h3>'+esc(p.n)+'</h3><div class="en">'+esc(p.en)+' · '+esc(GROUPS[p.grp])+'</div>'+st+'<p class="what"><b>Що це:</b> '+esc(p.what)+'</p>';
@@ -684,11 +746,12 @@ function ui(){
   d.innerHTML='<h2>Деталь</h2>'+h;}
 
  const s=$('#stack');
- s.innerHTML=stack.length?'<ol reversed>'+stack.slice().reverse().map(x=>'<li><button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button></li>').join('')+'</ol>':'<p class="empty">Поки нічого не знято.</p>';
+ s.innerHTML=(stack.length&&!guide&&!game?'<div class="acts" style="margin:0 0 10px"><button class="btn primary" data-g="game">Збери сам — перевір себе</button></div>':'')+(stack.length?'<ol reversed>'+stack.slice().reverse().map(x=>'<li><button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button></li>').join('')+'</ol>':'<p class="empty">Поки нічого не знято.</p>');
 }
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-g]');if(g){const a=g.dataset.g;if(a==='next')guideNext();if(a==='back')guideBack();if(a==='reasm')startReassembly();if(a==='close'){guide=null;paint();ui();}return;}
- const s=e.target.closest('[data-s]');if(s){guide=null;select(s.dataset.s,true);return;}
+ const g=e.target.closest('[data-g]');if(g){const a=g.dataset.g;if(a==='next')guideNext();if(a==='back')guideBack();if(a==='reasm')startReassembly();if(a==='close'){guide=null;paint();ui();}if(a==='game')startGame();if(a==='gexit'){game=null;paint();ui();}if(a==='ghint')gameHint();return;}
+ if(e.target.closest('[data-run]')){startEngine();return;}
+ const s=e.target.closest('[data-s]');if(s){guide=null;game=null;select(s.dataset.s,true);return;}
  const a=e.target.closest('[data-a]');if(!a||busy||!sel)return;const t=a.dataset.a;
  if(t==='guide')startGuide(sel);
  if(t==='one'&&canOff(sel))doOff([sel],()=>ui());
@@ -735,8 +798,10 @@ function pick(id){res.hidden=true;q.blur();guide=null;select(id,true);}
 const ray=new THREE.Raycaster();let down=null;
 cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6||guide)return;
+ if(game){const r0=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r0.left)/r0.width*2-1,y:-(e.clientY-r0.top)/r0.height*2+1},camera);
+   const h0=ray.intersectObjects(pickables,false).find(h=>isOff(h.object.userData.id));if(h0)tryInstall(h0.object.userData.id);return;}
  const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
- const hits=ray.intersectObjects(pickables,false).filter(h=>{const p=byId[h.object.userData.id];if(!p.obj.visible||!h.object.visible)return false;if(xray&&p.grp==='body'&&!isOff(p.id))return false;return true;});
+ const hits=ray.intersectObjects(pickables,false).filter(h=>{const p=byId[h.object.userData.id];if(!p.obj.visible||!h.object.visible)return false;if(xray&&p.grp==='body'&&!isOff(p.id))return false;if(sysSel&&p.grp!==sysSel)return false;return true;});
  const inst=hits.find(h=>!isOff(h.object.userData.id))||hits[0];select(inst?inst.object.userData.id:null,false);});
 
 /* ---- toolbar ---- */
@@ -749,6 +814,33 @@ toggle('#hideOff',v=>{hideOff=v;paint();});
 $('#allOff').addEventListener('click',()=>{if(busy)return;guide=null;const order=[],seen=new Set();P.forEach(p=>routeOff(p.id).forEach(x=>{if(!seen.has(x)){seen.add(x);order.push(x);}}));
  order.forEach(x=>{removed.add(x);stack.push(x);});paint();animate(900,()=>ui());ui();flyTo(V3(0,6,0),44);});
 $('#allOn').addEventListener('click',()=>{if(busy)return;guide=null;removed.clear();stack=[];paint();animate(900,()=>ui());ui();flyTo(V3(0,5,0),36,V3(21,13,-26));});
+
+/* ---- engine controls ---- */
+const SPEEDS=[[.6,'повільно'],[.2,'дуже повільно'],[2.5,'швидко']];let spi=0;
+function setCut(v){cut=v;$('#cutBtn').setAttribute('aria-pressed',String(v));paint();}
+function startEngine(){if(!eng.on){eng.on=true;eng.last=0;eng.stroke=-1;$('#engBtn').textContent='■ Зупинити двигун';$('#speedBtn').hidden=false;$('#cycle').hidden=false;
+  if(!cut)setCut(true);if(!xray)$('#xray').click();flyTo(V3(.7,5.2,0),15,V3(.25,.3,-1));requestRender();}}
+function stopEngine(){eng.on=false;eng.theta=0;applyEngine();spark.visible=false;$('#engBtn').textContent='▶ Запустити двигун';$('#speedBtn').hidden=true;$('#cycle').hidden=true;if(cut)setCut(false);requestRender();}
+$('#engBtn').addEventListener('click',()=>eng.on?stopEngine():startEngine());
+$('#speedBtn').addEventListener('click',()=>{spi=(spi+1)%SPEEDS.length;eng.speed=SPEEDS[spi][0];$('#speedBtn').textContent='Швидкість: '+SPEEDS[spi][1];});
+$('#cutBtn').addEventListener('click',()=>{setCut(!cut);if(cut)flyTo(V3(.7,5.2,0),15,V3(.25,.3,-1));});
+
+/* ---- systems ---- */
+$('#sysChips').innerHTML='<button class="chip" data-sys="" aria-pressed="true">Усе</button>'+Object.entries(GROUPS).map(([g,n])=>'<button class="chip" data-sys="'+g+'" aria-pressed="false">'+esc(n)+'</button>').join('');
+$('#sysChips').addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(!b)return;sysSel=b.dataset.sys||null;if(eng.on)stopEngine();else if(cut)setCut(false);OV.ghost.opacity=sysSel?.06:.12;
+ document.querySelectorAll('[data-sys]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.sys||null)===sysSel)));paint();
+ if(sysSel){const box=new THREE.Box3();P.filter(p=>p.grp===sysSel).forEach(p=>box.expandByObject(p.obj));const sp=box.getBoundingSphere(new THREE.Sphere());flyTo(sp.center,Math.min(44,Math.max(12,sp.radius*2.6)));}
+ else flyTo(V3(0,5,0),36,V3(21,13,-26));});
+
+/* ---- assembly game ---- */
+const toastEl=$('#toast');let toastT=0;
+function toast(msg,bad,ms){toastEl.textContent=msg;toastEl.className='toast'+(bad?' bad':'');toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,ms||2200);}
+function startGame(){if(!stack.length)return;guide=null;sel=null;game={mistakes:0,flash:null,hint:null};if(hideOff)$('#hideOff').click();paint();ui();flyTo(V3(0,6,0),44);toast('Тапни деталь, яку ставити першою');}
+function tryInstall(id){if(busy||!game)return;const p=byId[id];
+ if(canOn(id)){game.hint=null;doOn([id],()=>{if(!game)return;if(!stack.length){toast('Зібрано повністю! Помилок: '+game.mistakes,false,3500);game=null;}else toast('Правильно! «'+p.n+'» на місці');paint();ui();});}
+ else{game.mistakes++;game.flash=id;const need=routeOn(id).filter(x=>x!==id).slice(0,2).map(x=>'«'+byId[x].n+'»');paint();ui();
+   toast('Рано. Спочатку постав '+need.join(', '),true,2600);setTimeout(()=>{if(game){game.flash=null;paint();}},800);}}
+function gameHint(){if(!game)return;for(let i=stack.length-1;i>=0;i--){if(canOn(stack[i])){game.hint=stack[i];paint();focusPart(stack[i]);toast('Можна ставити: «'+byId[stack[i]].n+'»');return;}}}
 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
