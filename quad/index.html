@@ -246,7 +246,7 @@ const MT={
  tire:S('#1a1a1a',.92,0), rim:S('#26282a',.45,.5), steel:S('#b9bdc0',.28,1), chrome:S('#dfe2e4',.12,1),
  alu:S('#a3a8aa',.38,.85), cast:S('#6f7477',.55,.7), dark:S('#3b3f41',.5,.6), rubber:S('#121212',.85,0),
  copper:S('#b06a2c',.35,.9), red:S('#b01d1a',.35,0,{emissive:'#5a0806'}), ceramic:S('#ecebe6',.3,0),
- glass:S('#dfe8ee',.05,.2,{emissive:'#3a3a30'}), yellow:S('#e2b80f',.5,0),
+ glass:S('#dfe8ee',.05,.2,{emissive:'#3a3a30'}),lens:S('#e8eef2',.02,.1,{transparent:true,opacity:.32,depthWrite:false}), yellow:S('#e2b80f',.5,0),
  exhaust:S('#5b5550',.45,.85), tank:S('#d9d6cc',.5,0), belt:S('#2a2a28',.8,0),
  core:S('#ffffff',.6,.4,{map:TX.radiator}), floor:S('#ffffff',.85,0,{map:TX.floor}), batt:S('#ffffff',.55,0,{map:TX.battery}),
  filter:S('#ffffff',.9,0,{map:TX.filter}), face:new THREE.MeshStandardMaterial({map:TX.speedo,roughness:.2}),
@@ -339,7 +339,7 @@ const P=[
 {id:'pod',n:'Кожух керма з приладами',en:'Handlebar pod / instrument cluster',k:'спідометр приборка панель фара руль кермо замок',grp:'body',deps:[],out:[0,3,0],
  what:"Пластик на кермі: спідометр, лампочки і замок запалювання.",
  b:()=>{rbox(1.4,.75,2.5,MT.green,[3.0,10.25,0],.28);cyl(.46,.16,[MT.dark,MT.face,MT.dark],[2.88,10.62,0],'y',36,undefined,[0,0,.45]);
-   cyl(.12,.12,MT.chrome,[3.35,10.62,-.85],'y',12);rbox(.5,.55,1.25,MT.green,[3.55,10.55,0],.15);rbox(.1,.38,1.0,MT.glass,[3.82,10.57,0],.08);rbox(.5,.3,.35,MT.plastic,[3.55,10.45,.75],.08);},
+   cyl(.12,.12,MT.chrome,[3.35,10.62,-.85],'y',12);rbox(.8,.9,1.6,MT.green,[3.55,10.65,0],.22,[0,0,.28]);rbox(.08,.5,1.15,MT.chrome,[3.92,10.62,0],.05,[0,0,.28]);rbox(.12,.6,1.3,MT.lens,[3.98,10.63,0],.08,[0,0,.28]);rbox(.5,.3,.35,MT.plastic,[3.55,10.45,.75],.08);},
  off:["Викрути гвинти знизу кожуха.","Підніми кожух і від'єднай роз'єм приладів. Сфотографуй перед тим."],on:["Підключи роз'єм, перевір прилади ключем, потім закрути гвинти."],tools:["хрестова викрутка","торкс"]},
 {id:'side_L',n:'Бокова панель ліва',en:'Left side panel',k:'боковина пластик бок лева',grp:'body',deps:['seat'],out:[0,0,-5],
  what:"Пластикова боковина під сидінням зліва, закриває двигун збоку.",
@@ -352,12 +352,18 @@ const P=[
  off:["Сидіння має бути зняте.","Вийми пістони або викрути гвинти.","Обережно відтягни панель від язичків."],on:["Язички в пази, потім пістони або гвинти без перетягування."],tools:["плоска викрутка","торкс"]},
 {id:'front_cab',n:'Передній пластик (капот і крила)',en:'Front cab / front fender',k:'капот крило передок пластик кузов фары фара',grp:'body',deps:['seat','front_rack','side_L','side_R'],out:[2,6,0],
  what:"Весь передній зелений пластик: капот і крила разом з фарами. Під ним бак і радіатор.",
- b:()=>{sweptFender(6.45,1,4.6,3.1,MT.green);sweptFender(6.45,1,-4.6,3.1,MT.green);
-   ext([[1.75,7.2],[1.95,8.9],[2.35,9.2],[4.7,9.2],[5.7,8.45],[8,8.2],[9.55,7.85],[9.95,7.1],[9.85,6],[9,5.75],[5,5.9],[2.6,6.4]],6.1,MT.green,0,.42);
-   [-1,1].forEach(s=>{rbox(.34,.66,1.3,MT.plastic,[9.95,7.5,s*2.1],.14,[0,0,-.25]);rbox(.12,.46,1.08,MT.glass,[10.12,7.53,s*2.1],.1,[0,0,-.25]);
-     rbox(.1,.18,.42,MT.amber,[10.18,6.45,s*2.35],.05);});
-   rbox(.7,1.8,3.0,MT.plastic,[9.95,6.45,0],.22);put(new THREE.PlaneGeometry(2.5,1.15),MT.grille,[10.31,6.55,0],[0,Math.PI/2,0]);
-   plane(3.3,1.29,MT.decal,[3.35,8.15,3.42]);plane(3.3,1.29,MT.decal,[3.35,8.15,-3.42],[0,Math.PI,0]);},
+ b:()=>{sweptFender(6.45,1,4.6,3.35,MT.green);sweptFender(6.45,1,-4.6,3.35,MT.green);
+   ext([[1.75,7.2],[1.95,8.9],[2.35,9.2],[4.7,9.2],[5.7,8.45],[8.2,8.25],[8.35,6.2],[5,5.9],[2.6,6.4]],6.1,MT.green,0,.42);
+   rbox(2.2,3.0,5.9,MT.plastic,[9.2,6.85,0],.45);rbox(3.2,.25,3.0,MT.plastic,[8.4,4.55,0],.1);
+   [-1,1].forEach(s=>{const ry=-s*.4,c=Math.cos(.4),sn=Math.sin(.4);
+     rbox(1.0,.74,1.75,MT.plastic,[10.0,7.6,s*2.1],.22,[0,ry,-.12]);
+     rbox(.08,.52,1.45,MT.chrome,[10.0+.42*c,7.62,s*(2.1+.42*sn)],.06,[0,ry,-.12]);
+     rbox(.12,.6,1.58,MT.lens,[10.0+.5*c,7.62,s*(2.1+.5*sn)],.1,[0,ry,-.12]);
+     rbox(.12,.2,.5,MT.amber,[10.22,6.2,s*2.25],.05);
+     tube([[9.9,8.3,s*1.45],[10.45,7.6,s*1.45],[10.55,6.2,s*1.45],[10.3,5.2,s*1.35],[9.6,4.9,s*1.25]],.12,MT.plastic);});
+   rbox(.8,1.7,2.6,MT.plastic,[9.95,6.8,0],.22);put(new THREE.PlaneGeometry(2.25,1.3),MT.grille,[10.36,6.85,0],[0,Math.PI/2,0]);
+   rbox(.7,.8,5.0,MT.plastic,[9.85,5.75,0],.3);rod([10.32,5.25,-1.35],[10.32,5.25,1.35],.1,MT.plastic);
+   plane(2.5,.98,MT.decal,[2.9,8.25,3.08]);plane(2.5,.98,MT.decal,[2.9,8.25,-3.08],[0,Math.PI,0]);},
  off:["Відкрути кришку бензобака (після того одразу закрути її назад, щоб не потрапило сміття).","Відкрути всі гвинти і пістони по краях крил, біля підніжок і спереду.","Від'єднай роз'єми фар — сфотографуй, куди що йде.","Підніми пластик і обережно проведи над кермом."],
  on:["Опусти пластик, підключи фари.","Закрути гвинти і пістони, поверни кришку бака.","Перевір, що світять фари."],tools:["викрутки","торкси","головки 8–13 мм"]},
 {id:'rear_cab',n:'Задній пластик',en:'Rear cab / rear fender',k:'заднее крыло пластик кузов ліхтар фонарь',grp:'body',deps:['seat','rear_rack'],out:[-2,6,0],
@@ -570,14 +576,13 @@ function buildFixed(){
   rbox(6.4,.3,2.6,MT.floor,[0,4.0,s*4.4],.06);rbox(.25,2.1,2.6,MT.plastic,[3.4,5.0,s*4.4],.06,[0,0,-.45]);rbox(.25,2.1,2.6,MT.plastic,[-3.4,5.0,s*4.4],.06,[0,0,.45]);
   rod([0,3.8,s*1.4],[0,3.9,s*3.2],.1,F);
   rod([5.6,2.7,s*1.5],[6.45,2.9,s*3.85],.1,F);rod([7.3,2.7,s*1.5],[6.45,2.9,s*3.85],.1,F);
-  rod([6.45,3.5,s*3.95],[6.0,7.0,s*2.9],.18,MT.dark);spring([6.36,4.3,s*3.73],[6.08,6.6,s*3.05],.36,8,.06,MT.yellow);
+  rod([6.45,3.5,s*3.95],[6.0,7.0,s*2.9],.18,MT.dark);spring([6.36,4.3,s*3.73],[6.08,6.6,s*3.05],.36,8,.06,MT.frame);
   cyl(.5,.5,MT.dark,[6.45,3.17,s*3.95],'z',20);cyl(1.05,.08,MT.steel,[6.45,3.17,s*4.1],'z',36);
   rod([-5.5,2.7,s*1.2],[-6.45,2.85,s*3.3],.1,F);rod([-7.4,2.7,s*1.2],[-6.45,2.85,s*3.3],.1,F);
-  rod([-6.45,3.6,s*3.2],[-5.8,7.2,s*1.9],.18,MT.dark);spring([-6.35,4.4,s*2.95],[-5.9,6.7,s*2.1],.36,8,.06,MT.yellow);
+  rod([-6.45,3.6,s*3.2],[-5.8,7.2,s*1.9],.18,MT.dark);spring([-6.35,4.4,s*2.95],[-5.9,6.7,s*2.1],.36,8,.06,MT.frame);
   cyl(.5,.5,MT.dark,[-6.45,3.17,s*3.3],'z',20);
   rod([-6.45,3.1,s*.8],[-6.45,3.17,s*3.1],.12,MT.steel);boot([-6.45,3.12,s*1.15]);boot([-6.45,3.15,s*2.8]);
  });
- tube([[9.6,5.5,-2.2],[10.5,5.8,-2],[10.75,6.6,-1.6],[10.75,6.6,1.6],[10.5,5.8,2],[9.6,5.5,2.2]],.13,F);
  tube([[-9.8,5.4,-2.4],[-10.7,5.8,-2.2],[-10.9,6.6,-1.8],[-10.9,6.6,1.8],[-10.7,5.8,2.2],[-9.8,5.4,2.4]],.13,F);
  {const a=rbox(3.6,2.2,2.6,MT.alu,[.3,3.7,0],.4);a.userData.cut=true;a.userData.sys='eng';const b2=rbox(2,2,2.4,MT.alu,[-2.8,3.7,-.2],.3);b2.userData.cut=true;b2.userData.sys='pvt';}
  rbox(1.5,1.4,1.6,MT.alu,[-6.45,3.1,0],.3);rod([-3.7,3.3,0],[-5.8,3.1,0],.13,MT.steel);rod([1.9,3.1,0],[5.8,3.0,0],.13,MT.steel);
@@ -613,7 +618,7 @@ scene.add(new THREE.HemisphereLight('#ffffff','#5b5f55',.35));
 const camera=new THREE.PerspectiveCamera(36,1,.5,500);
 const controls=new THREE.OrbitControls(camera,cv);
 controls.enableDamping=false;controls.maxDistance=80;controls.minDistance=3;controls.maxPolarAngle=Math.PI*.495;
-controls.target.set(0,5,0);camera.position.set(21,13,-26);controls.update();
+controls.target.set(0,5,0);camera.position.set(24,12,-23);controls.update();
 
 const fixedG=new THREE.Group();G=fixedG;buildFixed();scene.add(fixedG);
 const pickables=[];
@@ -687,7 +692,7 @@ function focusPart(id){const p=byId[id];const c=p.center.clone().add(offsetOf(p)
 controls.addEventListener('change',requestRender);
 const fitK=()=>camera.aspect<1?Math.min(2.3,1.2/camera.aspect):1;
 function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();
- if(!resize.done&&r.width>0){resize.done=true;camera.position.set(21,13,-26).multiplyScalar(fitK());controls.update();}requestRender();}
+ if(!resize.done&&r.width>0){resize.done=true;camera.position.set(24,12,-23).multiplyScalar(fitK());controls.update();}requestRender();}
 new ResizeObserver(resize).observe(view);
 
 /* ================= appearance ================= */
@@ -857,7 +862,7 @@ cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.client
  const inst=hits.find(h=>!isOff(h.object.userData.id))||hits[0];select(inst?inst.object.userData.id:null,false);});
 
 /* ---- toolbar ---- */
-const VIEWS={iso:[21,13,-26],left:[0,7,-38],right:[0,7,38],front:[36,8,.01],top:[.01,44,0]};
+const VIEWS={iso:[24,12,-23],left:[0,7,-38],right:[0,7,38],front:[36,8,.01],top:[.01,44,0]};
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{const v=V3(...VIEWS[b.dataset.view]);flyTo(V3(0,5,0),v.length()*fitK(),v);}));
 function toggle(id,fn){const b=$(id);b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));fn(v);});}
 toggle('#xray',v=>{xray=v;paint();});
@@ -865,7 +870,7 @@ toggle('#sketch',v=>{sketch=v;renderer.setPixelRatio(v?1:Math.min(window.deviceP
 toggle('#hideOff',v=>{hideOff=v;paint();});
 $('#allOff').addEventListener('click',()=>{if(busy)return;guide=null;const order=[],seen=new Set();P.forEach(p=>routeOff(p.id).forEach(x=>{if(!seen.has(x)){seen.add(x);order.push(x);}}));
  order.forEach(x=>{removed.add(x);stack.push(x);});paint();animate(900,()=>ui());ui();flyTo(V3(0,6,0),44);});
-$('#allOn').addEventListener('click',()=>{if(busy)return;guide=null;removed.clear();stack=[];paint();animate(900,()=>ui());ui();flyTo(V3(0,5,0),36*fitK(),V3(21,13,-26));});
+$('#allOn').addEventListener('click',()=>{if(busy)return;guide=null;removed.clear();stack=[];paint();animate(900,()=>ui());ui();flyTo(V3(0,5,0),36*fitK(),V3(24,12,-23));});
 
 /* ---- engine controls ---- */
 const SPEEDS=[[.6,'повільно'],[.2,'дуже повільно'],[2.5,'швидко']];let spi=0;
@@ -882,7 +887,7 @@ $('#sysChips').innerHTML='<button class="chip" data-sys="" aria-pressed="true">�
 $('#sysChips').addEventListener('click',e=>{const b=e.target.closest('[data-sys]');if(!b)return;sysSel=b.dataset.sys||null;if(eng.on)stopEngine();else if(cut)setCut(false);OV.ghost.opacity=sysSel?.06:.12;
  document.querySelectorAll('[data-sys]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.sys||null)===sysSel)));paint();
  if(sysSel){const box=new THREE.Box3();P.filter(p=>p.grp===sysSel).forEach(p=>box.expandByObject(p.obj));const sp=box.getBoundingSphere(new THREE.Sphere());flyTo(sp.center,Math.min(44,Math.max(12,sp.radius*2.6)));}
- else flyTo(V3(0,5,0),36*fitK(),V3(21,13,-26));});
+ else flyTo(V3(0,5,0),36*fitK(),V3(24,12,-23));});
 
 /* ---- assembly game ---- */
 const toastEl=$('#toast');let toastT=0;
