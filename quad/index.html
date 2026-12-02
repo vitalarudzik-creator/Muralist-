@@ -44,6 +44,25 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-botto
 .tools button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tools .sep{flex-basis:100%;height:0}
 #markers{position:absolute;inset:0;pointer-events:none}
+.spatial{position:fixed;inset:0;z-index:50;height:100%;background:#0c0d0f;display:grid;grid-template-rows:auto 1fr auto}
+.spatial[hidden]{display:none}
+.sp-top{display:flex;align-items:center;gap:10px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sp-top b{font-family:var(--f-head);font-size:18px;flex:1;min-width:0}
+.sp-top button,.sp-nav button{border:1px solid var(--rule);background:rgba(27,29,33,.85);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;font-size:14px}
+.sp-stage{position:relative;min-height:0;overflow:hidden}
+.sp-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.sp-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);background:rgba(0,0,0,.45);padding:4px 10px;border-radius:99px;pointer-events:none}
+.sp-bottom{padding-block:8px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+.sp-cap{font-size:15px;min-height:2.6em}
+.sp-cap small{display:block;color:#ffb648;font-size:13px;margin-top:3px}
+.sp-nav{display:flex;gap:8px;align-items:center}
+.sp-nav span{flex:1;text-align:center;font-family:var(--f-mono);font-size:12px;color:var(--ink-soft)}
+.sp-albums{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.sp-albums button{flex:0 0 auto;border:1px solid var(--rule);background:var(--stage-2);color:var(--ink);border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer}
+.sp-albums button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thumbs button{padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:4/3}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .dock{position:absolute;left:8px;right:8px;bottom:58px;background:rgba(24,26,29,.94);border:1px solid var(--rule);border-radius:14px;padding:10px 12px;display:none}
 .dock .dk-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--accent)}
 .dock .dk-top button{border:0;background:none;color:var(--ink-soft);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
@@ -139,6 +158,15 @@ details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
+<div class="spatial" id="spatial" hidden>
+  <div class="sp-top"><b id="spTitle">Фото 3D</b><button id="spClose">Закрити</button></div>
+  <div class="sp-stage" id="spStage"><canvas id="spCv"></canvas><div class="sp-hint">Поводь пальцем по фото — воно оживе в 3D</div></div>
+  <div class="sp-bottom">
+    <div class="sp-albums" id="spAlbums"></div>
+    <div class="sp-cap" id="spCap"></div>
+    <div class="sp-nav"><button id="spPrev">‹ Назад</button><span id="spCount"></span><button id="spNext">Далі ›</button></div>
+  </div>
+</div>
 <div class="app">
   <header>
     <div class="brand"><b>Polaris Sportsman 500 EFI</b><span>інжектор · AWD · розбірка по кроках · ~2007–2008</span></div>
@@ -168,12 +196,16 @@ details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding
         <button id="hideOff" aria-pressed="false">Сховати зняте</button>
         <button id="allOff">Розібрати все</button><button id="allOn">Зібрати все</button>
         <span class="sep"></span>
-        <button id="engBtn" class="run">▶ Запустити двигун</button><button id="speedBtn" hidden>Швидкість: повільно</button><button id="cutBtn" aria-pressed="false">Розріз двигуна</button><button id="mkBtn" aria-pressed="false">Де що стоїть</button>
+        <button id="engBtn" class="run">▶ Запустити двигун</button><button id="speedBtn" hidden>Швидкість: повільно</button><button id="cutBtn" aria-pressed="false">Розріз двигуна</button><button id="mkBtn" aria-pressed="false">Де що стоїть</button><button id="spBtn" class="run">Фото 3D</button>
       </div>
     </div>
     <aside id="aside">
       <section id="guideBox" hidden></section>
       <section id="detail"></section>
+      <section>
+        <h2>Фото 3D — просторові сцени</h2>
+        <div class="thumbs" id="spThumbs"></div>
+      </section>
       <section class="syschips">
         <h2>Системи</h2>
         <div class="chips" id="sysChips"></div>
@@ -796,6 +828,7 @@ function ui(){
   h+='<div class="acts">';
   if(!off)h+='<button class="btn primary big" data-a="guide">Покажи по кроках'+(route.length>1?' ('+route.length+')':'')+'</button>'+(before.length?'<button class="btn" data-a="route">Розібрати одразу</button>':'<button class="btn" data-a="one">Зняти</button>');
   else h+='<button class="btn primary big" data-a="guide">Як поставити назад'+(onR.length>1?' ('+onR.length+')':'')+'</button>';
+  if(PHOTO_OF[p.id])h+='<button class="btn" data-sp="'+PHOTO_OF[p.id]+'">Фото 3D</button>';
   h+='</div>';
   if(before.length)h+='<div class="route"><b>Щоб дістатися, по черзі зніми:</b><ol>'+before.map(x=>'<li><button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button></li>').join('')+'</ol></div>';
   h+='<div class="steps">'+(p.warn?'<div class="warn">'+esc(p.warn)+'</div>':'')+'<h4>Як зняти</h4>'+li(p.off)+'<h4>Як поставити назад</h4>'+li(p.on)+'<h4>Інструмент</h4>'+toolsHTML(p)+(p.note?'<p class="empty">'+esc(p.note)+'</p>':'')+'</div>'+links(p)+'</div>';
@@ -908,6 +941,57 @@ Object.keys(GROUPS).filter(g=>g!=='body').forEach((g,i)=>MK[i].c.set(...MKPOS[g]
 function updateMarkers(){const r=view.getBoundingClientRect();MK.forEach(m=>{tmp.copy(m.c).project(camera);m.el.style.left=((tmp.x+1)/2*r.width)+'px';m.el.style.top=((1-tmp.y)/2*r.height)+'px';m.el.hidden=tmp.z>1;});}
 $('#mkBtn').addEventListener('click',()=>{markersOn=!markersOn;$('#mkBtn').setAttribute('aria-pressed',String(markersOn));mkWrap.hidden=!markersOn;
  if(markersOn){if(!xray)$('#xray').click();flyTo(V3(0,5,0),34,V3(18,16,-22));}requestRender();});
+
+/* ---- spatial photos (iPhone-style spatial scenes from depth maps) ---- */
+const NOTE_AI='Увага: на цьому малюнку є шестерні коробки або ланцюг. У справжнього Sportsman їх немає — там варіатор з ременем і карданний вал.';
+const ALB=[
+ {n:'З усіх боків',items:[['hero','Твій Sportsman 500 H.O. спереду зліва. Чорний передній бокс, фари, лебідка.'],['b00','Спереду зліва: решітка радіатора, кенгурятник, лебідка.'],['b01','Ззаду: задні ліхтарі, глушник і чорний задній багажник.'],['b02','Збоку: між колесами видно двигун і підніжку.'],['s01','Повністю зібраний.']]},
+ {n:'Розбирання по етапах',items:[['b10','Крок 1: зняті сидіння й частина пластику — відкривається рама.'],['b11','Крок 2: знятий передній пластик — видно радіатор і бачок антифризу.'],['b12','Крок 3: пластик знято повністю: рама, двигун, вихлоп.'],['s02','Весь пластик знятий і розкладений поруч.'],['b20','Без пластику: радіатор спереду, двигун у центрі рами.'],['c00','Рама з двигуном, вигляд зліва.'],['c01','Спереду: радіатор і передні амортизатори.'],['c02','Ззаду: глушник і задній редуктор.'],['c03','Збоку: двигун у рамі.'],['c04','Зверху: рама, проводка, двигун посередині.'],['b23','Голий каркас з підвіскою і колесами.'],['s03','Рама без двигуна і пластику.']]},
+ {n:'Деталі крупно',items:[['b21','Двигун крупно: велика кругла кришка — це кришка генератора.'],['c10','Двигун зліва: циліндр, голівка, патрубки.'],['c11','Дросельна заслінка і форсунка (інжектор).'],['c12','Варіатор: ведучий і ведений шківи, між ними ремінь.'],['b22','Проводка: реле і роз\'єми.'],['c13','Акумулятор (червоний дріт — плюс) і блок запобіжників.'],['c14','Задній редуктор і піввісь з пильником.']]},
+ {n:'Розкладено на столі',items:[['s04','Двигун у зборі.'],['s05','Двигун розібраний: картер, циліндр, поршень, колінвал.',1],['s06','Картер і колінвал.',1],['s07','Електрика: проводка, блоки, прилади.'],['s08','Вихлоп: труба і глушник.'],['s09','Підвіска: амортизатори, важелі, маточини.'],['s10','Привід: редуктори і півосі.',1]]}
+];
+const PHOTO_OF={belt:'c12',drive_clutch:'c12',driven_clutch:'c12',pvt_cover:'c12',battery:'c13',ecu:'c13',throttle_body:'c11',injector:'c11',stator_cover:'b21',stator:'b21',
+ crankshaft:'s06',piston:'s05',cylinder:'s05',piston_rings:'s05',cylinder_head:'c10',radiator:'c01',muffler:'s08',exhaust_pipe:'s08',front_cab:'b11',seat:'b10',side_L:'b10',side_R:'b10',
+ front_gearcase:'s10',cv_front:'s10',wheel_FL:'s09',wheel_FR:'s09',fuel_tank:'b12'};
+const sp={r:null,scene:null,cam:null,mesh:null,ai:0,ii:0,px:0,py:0,tx:0,ty:0,last:0,idle:0,raf:0,loader:null};
+function spFind(id){for(let a=0;a<ALB.length;a++){const i=ALB[a].items.findIndex(x=>x[0]===id);if(i>=0)return [a,i];}return [0,0];}
+function spInit(){if(sp.r)return;const cvs=$('#spCv');sp.r=new THREE.WebGLRenderer({canvas:cvs,antialias:true});sp.r.setPixelRatio(Math.min(devicePixelRatio||1,2));sp.r.outputEncoding=THREE.sRGBEncoding;
+ sp.scene=new THREE.Scene();sp.scene.background=new THREE.Color('#0c0d0f');sp.cam=new THREE.PerspectiveCamera(30,1,.1,100);sp.loader=new THREE.TextureLoader();
+ const mat=new THREE.ShaderMaterial({uniforms:{map:{value:null},dep:{value:null},k:{value:.38},fade:{value:1}},
+  vertexShader:'uniform sampler2D dep;uniform float k;varying vec2 vUv;void main(){vUv=uv;float d=texture2D(dep,uv).r;vec3 p=position;p.z+=pow(d,1.3)*k;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
+  fragmentShader:'uniform sampler2D map;uniform float fade;varying vec2 vUv;void main(){vec4 c=texture2D(map,vUv);gl_FragColor=vec4(c.rgb*fade,1.0);}'});
+ sp.mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1,220,220),mat);sp.scene.add(sp.mesh);
+ const st=$('#spStage');new ResizeObserver(spResize).observe(st);
+ const mv=e=>{const r=cvs.getBoundingClientRect();sp.tx=((e.clientX-r.left)/r.width*2-1);sp.ty=((e.clientY-r.top)/r.height*2-1);sp.idle=performance.now();};
+ cvs.addEventListener('pointermove',mv);cvs.addEventListener('pointerdown',mv);
+ let sx=0;cvs.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+ cvs.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>90)spGo(dx<0?1:-1);},{passive:true});}
+function spResize(){const st=$('#spStage').getBoundingClientRect();if(!sp.r||!st.width)return;sp.r.setSize(st.width,st.height,false);sp.cam.aspect=st.width/st.height;sp.cam.updateProjectionMatrix();spFit();}
+function spFit(){const m=sp.mesh;if(!m||!m.userData.ar)return;const ar=m.userData.ar;m.scale.set(ar,1,1);
+ const vH=2*Math.tan(sp.cam.fov*Math.PI/360);let dist=1.1/vH;if(ar/1.1>sp.cam.aspect*vH*dist)dist=(ar*1.1)/(sp.cam.aspect*vH);sp.dist=dist;}
+function spShow(){const [id,cap,ai]=ALB[sp.ai].items[sp.ii];const m=sp.mesh;
+ sp.loader.load('photos/'+id+'.jpg',t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;sp.loader.load('depth/'+id+'.png',d=>{
+   if(m.material.uniforms.map.value)m.material.uniforms.map.value.dispose();if(m.material.uniforms.dep.value)m.material.uniforms.dep.value.dispose();
+   m.material.uniforms.map.value=t;m.material.uniforms.dep.value=d;m.userData.ar=t.image.width/t.image.height;m.material.uniforms.fade.value=0;sp.fadeT=performance.now();spFit();});},
+  undefined,()=>{$('#spCap').textContent='Не вдалося завантажити фото. Перевір інтернет.';});
+ $('#spTitle').textContent=ALB[sp.ai].n;$('#spCap').innerHTML=esc(cap)+(ai?'<small>'+esc(NOTE_AI)+'</small>':'');
+ $('#spCount').textContent=(sp.ii+1)+' / '+ALB[sp.ai].items.length;
+ $('#spAlbums').innerHTML=ALB.map((a,i)=>'<button data-alb="'+i+'" aria-pressed="'+(i===sp.ai)+'">'+esc(a.n)+'</button>').join('');}
+function spGo(d){const n=ALB[sp.ai].items.length;sp.ii=(sp.ii+d+n)%n;spShow();}
+function spLoop(t){if($('#spatial').hidden){sp.raf=0;return;}sp.raf=requestAnimationFrame(spLoop);
+ const idle=t-sp.idle>2500;let gx=sp.tx,gy=sp.ty;if(idle){gx=Math.sin(t/1700)*.7;gy=Math.sin(t/2300)*.35;}
+ sp.px+=(gx-sp.px)*.06;sp.py+=(gy-sp.py)*.06;const d=sp.dist||3;
+ sp.cam.position.set(sp.px*.22*d/3,-sp.py*.14*d/3,d);sp.cam.lookAt(0,0,.18);
+ const u=sp.mesh.material.uniforms;if(u.fade.value<1)u.fade.value=Math.min(1,(t-(sp.fadeT||0))/400);
+ if(u.map.value)sp.r.render(sp.scene,sp.cam);}
+function spOpen(id){if(eng.on)stopEngine();$('#spatial').hidden=false;spInit();const [a,i]=id?spFind(id):[sp.ai,sp.ii];sp.ai=a;sp.ii=i;spResize();spShow();sp.idle=0;if(!sp.raf)sp.raf=requestAnimationFrame(spLoop);}
+$('#spBtn').addEventListener('click',()=>spOpen());
+$('#spClose').addEventListener('click',()=>{$('#spatial').hidden=true;});
+$('#spPrev').addEventListener('click',()=>spGo(-1));$('#spNext').addEventListener('click',()=>spGo(1));
+$('#spAlbums').addEventListener('click',e=>{const b=e.target.closest('[data-alb]');if(!b)return;sp.ai=+b.dataset.alb;sp.ii=0;spShow();});
+document.addEventListener('keydown',e=>{if($('#spatial').hidden)return;if(e.key==='ArrowRight')spGo(1);if(e.key==='ArrowLeft')spGo(-1);if(e.key==='Escape')$('#spatial').hidden=true;});
+$('#spThumbs').innerHTML=['hero','b11','c12','s05'].map(id=>'<button data-sp="'+id+'"><img src="photos/'+id+'.jpg" alt="" loading="lazy"></button>').join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b)spOpen(b.dataset.sp);});
 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
