@@ -1,0 +1,339 @@
+<title>Моє тіло 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: dark lab stage — the figure stands on a turntable, a panel explains each organ in plain words. */
+:root{
+  --stage:#121417; --stage-2:#24272b; --paper:#1a1c20; --ink:#efece6; --ink-soft:#a29f97; --rule:#33363b;
+  --accent:#f0a93a; --accent-soft:rgba(240,169,58,.15); --on-accent:#16171a; --ok:#5fd08a;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-bottom:1px solid var(--rule);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-family:var(--f-head);font-size:20px;font-weight:700}
+.brand span{font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);letter-spacing:.05em;text-transform:uppercase}
+.search{position:relative;flex:1 1 240px;max-width:440px;margin-left:auto}
+.search input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:6px;background:var(--stage-2);color:var(--ink)}
+.results{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--rule);margin:0;padding:4px 0;list-style:none;max-height:320px;overflow:auto;border-radius:6px}
+.results button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;cursor:pointer}
+.results button:hover{background:var(--accent-soft)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--stage)}
+.view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;color:var(--ink-soft)}
+.tag{position:absolute;pointer-events:none;font-family:var(--f-head);font-weight:600;font-size:14px;background:var(--ink);color:var(--paper);padding:4px 9px;border-radius:4px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
+.tools{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.tools button{pointer-events:auto;border:1px solid var(--rule);background:rgba(26,28,32,.85);padding:7px 11px;border-radius:99px;cursor:pointer;font-size:13px}
+.tools button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tools button.main-btn{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.slider{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));right:12px;display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);pointer-events:none}
+.slider input{pointer-events:auto;flex:1;max-width:320px;accent-color:var(--accent)}
+aside{overflow:auto;min-height:0;padding-block:14px 40px;padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px;border-left:1px solid var(--rule)}
+h2{font-family:var(--f-head);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--stage-2);padding:6px 11px;border-radius:99px;cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.card{border:1px solid var(--rule);background:var(--stage-2);padding:16px;border-radius:10px}
+.card h3{font-family:var(--f-head);font-size:26px;line-height:1.1;margin:0}
+.card .sys{font-family:var(--f-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-top:4px}
+.card p{margin:10px 0 0}
+.card .fact{background:var(--paper);border-radius:6px;padding:8px 10px;font-size:14px}
+.card .tip{border-left:3px solid var(--ok);padding:6px 10px;font-size:14px}
+.me{display:flex;gap:12px;align-items:center;border:1px solid var(--rule);border-radius:10px;padding:8px;cursor:pointer;background:var(--stage-2);width:100%;text-align:left}
+.me img{width:64px;height:80px;object-fit:cover;border-radius:6px}
+.me b{display:block;font-family:var(--f-head);font-size:17px}
+.me span{font-size:13px;color:var(--ink-soft)}
+.plist{list-style:none;margin:0;padding:0;columns:2;column-gap:12px}
+.plist button{border:0;background:none;padding:4px 0;cursor:pointer;text-align:left;width:100%}
+.plist button:hover{color:var(--accent)}
+.disclaim{font-size:12px;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:10px}
+.spatial{position:fixed;inset:0;z-index:50;background:#0b0c0e;display:grid;grid-template-rows:auto 1fr auto;height:100%}
+.spatial[hidden]{display:none}
+.sp-top{display:flex;align-items:center;gap:10px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sp-top b{flex:1;font-family:var(--f-head);font-size:18px}
+.sp-top button{border:1px solid var(--rule);background:var(--stage-2);border-radius:99px;padding:8px 14px;cursor:pointer}
+.sp-stage{position:relative;min-height:0;overflow:hidden}
+.sp-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sp-cap{padding-block:10px calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));color:var(--ink-soft);font-size:14px;text-align:center}
+@media (max-width:860px){
+  .app{height:auto;min-height:100%}
+  .main{grid-template-columns:1fr}
+  .view{height:64vh;min-height:380px}
+  aside{overflow:visible;border-left:0;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;right:0}
+  .tools button{flex:0 0 auto}
+}
+</style>
+
+<div class="spatial" id="spatial" hidden>
+  <div class="sp-top"><b>Твоє фото в 3D</b><button id="spClose">Закрити</button></div>
+  <div class="sp-stage" id="spStage"><canvas id="spCv"></canvas></div>
+  <div class="sp-cap">Поводь пальцем по фото — воно оживе, як просторова сцена на iPhone</div>
+</div>
+<div class="app">
+  <header>
+    <div class="brand"><b>Моє тіло 3D</b><span>органи · скелет · судини</span></div>
+    <div class="search"><input id="q" type="search" autocomplete="off" placeholder="Знайди орган: серце, печінка, нирки…" aria-label="Пошук органа"><ul class="results" id="results" hidden></ul></div>
+  </header>
+  <div class="main">
+    <div class="view" id="view">
+      <canvas id="cv"></canvas>
+      <div class="loading" id="loading">Збираю 3D-тіло…</div>
+      <div class="slider"><span>одяг</span><input id="peel" type="range" min="0" max="100" value="0" aria-label="Зняти одяг і шкіру"><span>органи</span></div>
+      <div class="tag" id="tag" hidden></div>
+      <div class="tools">
+        <button id="aliveBtn" class="main-btn">♥ Оживити</button>
+        <button data-layer="clothes" aria-pressed="true">Одяг</button>
+        <button data-layer="skin" aria-pressed="true">Шкіра</button>
+        <button data-layer="skeleton" aria-pressed="true">Скелет</button>
+        <button data-layer="organs" aria-pressed="true">Органи</button>
+        <button data-layer="vessels" aria-pressed="true">Судини</button>
+        <button data-view="front">Спереду</button><button data-view="side">Збоку</button><button data-view="back">Ззаду</button><button data-view="torso">Ближче</button>
+      </div>
+    </div>
+    <aside>
+      <button class="me" id="meBtn"><img src="photos/me.jpg" alt=""><div><b>Твоє фото в 3D</b><span>Просторова сцена: фото оживає, коли водиш пальцем</span></div></button>
+      <section id="card"></section>
+      <section><h2>Системи організму</h2><div class="chips" id="sysChips"></div></section>
+      <section><h2>Усі органи</h2><ul class="plist" id="plist"></ul></section>
+      <p class="disclaim">Схематична навчальна модель: форми й розташування органів спрощені. Це не медична консультація — якщо щось болить, звертайся до лікаря.</p>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+(function(){
+"use strict";
+if(!window.THREE){document.getElementById('loading').textContent='Не вдалося завантажити 3D. Онови сторінку.';return;}
+THREE.ColorManagement.legacyMode=false;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z),$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- materials ---------- */
+const S=(c,r,m,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m||0},o||{}));
+const W=(c,o)=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.38,clearcoat:.7,clearcoatRoughness:.3},o||{}));
+const M={
+ skin:S('#d9a283',.55,0),hair:S('#2a1d16',.8),blazer:S('#d9861c',.72),lapel:S('#c97716',.6),shirt:S('#e9edf0',.7),tie:S('#3d4146',.5),
+ jeans:S('#1b1d21',.85),shoe:S('#1a1a1b',.5),sole:S('#f2f2ee',.6),eye:S('#f4f4f2',.2),iris:S('#4a3423',.3),lip:S('#b9706a',.5),
+ bone:S('#e8e0cc',.55),brain:W('#e9a6a8'),heart:W('#b3242c'),lung:W('#e79a9a',{roughness:.55}),liver:W('#7e2a22'),gall:W('#5f8a3a'),
+ stomach:W('#e1918a'),spleen:W('#6b2a4a'),pancreas:W('#e8c38a'),kidney:W('#8e2a2a'),bladder:W('#e8cf7a'),small:W('#ee9e93'),large:W('#d98a74'),
+ artery:W('#c4262c'),vein:W('#2c4f9e'),nerve:W('#f3e4a8'),eso:W('#d98880'),trachea:W('#e9c9bd')
+};
+const GHOST=new THREE.MeshStandardMaterial({color:'#d9a283',transparent:true,opacity:.12,depthWrite:false,roughness:.4});
+const HOT=new THREE.MeshBasicMaterial({color:'#f0a93a',transparent:true,opacity:.5,depthTest:false,depthWrite:false});
+
+/* ---------- helpers ---------- */
+let G=null;
+function put(geo,mat,pos,rot,scl){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);if(scl)m.scale.set(...scl);m.userData.orig=mat;G.add(m);return m;}
+const sph=(r,mat,pos,scl,rot,seg=32)=>put(new THREE.SphereGeometry(r,seg,Math.round(seg*.75)),mat,pos,rot,scl);
+function seg(a,b,r1,r2,mat,n=20){const A=V3(...a),B=V3(...b),d=B.clone().sub(A);const m=put(new THREE.CylinderGeometry(r2,r1,d.length(),n),mat,A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());return m;}
+function limb(a,b,r1,r2,mat){seg(a,b,r1,r2,mat);sph(r1,mat,a,null,null,20);sph(r2,mat,b,null,null,20);}
+function tube(pts,r,mat,closed=false,radial=12){const c=new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed,'centripetal');return put(new THREE.TubeGeometry(c,Math.max(40,pts.length*16),r,radial,closed),mat);}
+function lathe(prof,mat,pos,scl,seg=48){return put(new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),seg),mat,pos,null,scl);}
+function rbox(w,h,d,mat,pos,r,rot){return put(new THREE.RoundedBoxGeometry(w,h,d,3,Math.min(r||.05,w/2-.01,h/2-.01,d/2-.01)),mat,pos,rot);}
+function bumpy(r,amp,freq,mat,pos,scl){const g=new THREE.SphereGeometry(r,64,48),p=g.attributes.position,v=V3();
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.sin(v.x*freq)*Math.sin(v.y*freq*1.3)*Math.sin(v.z*freq*.9)+.5*Math.sin(v.x*freq*2.1+v.z*freq*1.7);v.multiplyScalar(1+amp*n);p.setXYZ(i,v.x,v.y,v.z);}
+ g.computeVertexNormals();return put(g,mat,pos,null,scl);}
+
+/* ---------- body layers ---------- */
+const TORSO=[[.001,8.9],[1.55,9.0],[1.62,9.6],[1.5,10.4],[1.45,10.9],[1.6,11.8],[1.82,12.8],[1.95,13.6],[1.92,14.2],[1.55,14.7],[.9,15.0],[.55,15.15],[.001,15.2]];
+const LAYERS={
+ skin:()=>{lathe(TORSO,M.skin,[0,0,0],[1,1,.74]);seg([0,14.9,0],[0,15.8,.05],.5,.48,M.skin);
+   sph(1.0,M.skin,[0,16.55,.05],[.9,1.15,1.0]);sph(.17,M.skin,[0,16.4,1.02]);[-1,1].forEach(s=>{sph(.2,M.skin,[s*.92,16.5,0],[.4,1,.7]);
+   sph(.13,M.eye,[s*.33,16.75,.85]);sph(.065,M.iris,[s*.33,16.75,.97]);});sph(.18,M.lip,[0,16.0,.9],[1.4,.4,.6]);
+   [-1,1].forEach(s=>{sph(.62,M.skin,[s*1.95,14.25,0]);limb([s*2.1,14.1,0],[s*2.35,11.4,.05],.46,.38,M.skin);limb([s*2.35,11.4,.05],[s*2.45,9.0,.25],.37,.27,M.skin);
+     sph(.32,M.skin,[s*2.48,8.45,.3],[.7,1.25,.45]);limb([s*.62,9.1,0],[s*.6,5.0,.05],.78,.52,M.skin);limb([s*.6,5.0,.05],[s*.58,.9,-.1],.5,.33,M.skin);});
+   sph(1.65,M.skin,[0,9.25,0],[1.05,.6,.76]);},
+ clothes:()=>{lathe(TORSO.map(([r,y])=>[r?r+.09:r,y]).filter(([r,y])=>y>9.2&&y<14.9).concat([[1.1,14.95]]),M.blazer,[0,0,0],[1,1,.77]);
+   rbox(.75,3.6,.1,M.shirt,[0,12.5,1.5],.05,[.1,0,0]);[-1,1].forEach(s=>{rbox(.42,2.6,.08,M.lapel,[s*.55,13.0,1.53],.04,[.1,0,-s*.18]);
+     rbox(.3,.18,.08,M.tie,[s*.17,14.85,1.12],.06,[0,0,s*.35]);});sph(.08,M.tie,[0,14.85,1.15]);
+   [.4,-.3,-1.0].forEach((d,i)=>sph(.06,M.lapel,[.42,11.6+d*0,1.12-i*0],null,null,12));
+   [-1,1].forEach(s=>{sph(.68,M.blazer,[s*1.95,14.25,0]);limb([s*2.1,14.1,0],[s*2.35,11.4,.05],.52,.44,M.blazer);limb([s*2.35,11.4,.05],[s*2.45,9.15,.25],.43,.34,M.blazer);
+     sph(.3,M.shirt,[s*2.46,8.95,.27],[1,.35,1]);
+     limb([s*.62,9.15,0],[s*.6,5.0,.05],.84,.58,M.jeans);limb([s*.6,5.0,.05],[s*.58,1.0,-.1],.56,.42,M.jeans);
+     rbox(1.0,.75,2.6,M.shoe,[s*.58,.55,.35],.3);rbox(1.06,.22,2.7,M.sole,[s*.58,.13,.35],.08);});
+   sph(1.72,M.jeans,[0,9.35,0],[1.05,.55,.79]);
+   const h=sph(1.04,M.hair,[0,17.05,-.05],[.92,.75,1.03]);sph(.55,M.hair,[0,17.65,.55],[1.3,.6,.9]);},
+ skeleton:()=>{sph(.95,M.bone,[0,16.6,0],[.88,1.08,.98]);sph(.42,M.bone,[0,15.95,.3],[1,.6,.9]);
+   for(let i=0;i<24;i++){const y=15.4-i*.245,z=-.72+Math.sin(i/23*Math.PI*1.6)*.12;put(new THREE.CylinderGeometry(.17+i*.004,.17+i*.004,.17,14),M.bone,[0,y,z]);}
+   for(let i=0;i<12;i++){const y=14.2-i*.3,w=1.15+Math.sin((i+2)/14*Math.PI)*.55,d=.95;[-1,1].forEach(s=>tube([[s*.18,y,-.7],[s*w*.8,y+.05,-.55],[s*w,y-.15,0],[s*w*.75,y-.35,.6],[s*.25,y-.45-i*.03,.92]],.05,M.bone));}
+   rbox(.32,2.0,.12,M.bone,[0,13.3,.95],.05);
+   [-1,1].forEach(s=>{seg([s*.25,14.75,.6],[s*1.75,14.65,.2],.07,.07,M.bone);rbox(.9,1.1,.12,M.bone,[s*1.1,13.8,-.9],.05,[0,s*.3,0]);
+     limb([s*2.05,14.05,0],[s*2.35,11.45,.05],.13,.11,M.bone);limb([s*2.35,11.4,.05],[s*2.45,9.05,.25],.1,.08,M.bone);seg([s*2.3,11.4,.15],[s*2.38,9.05,.35],.07,.06,M.bone);
+     put(new THREE.TorusGeometry(.75,.16,12,40,Math.PI*1.2),M.bone,[s*.75,9.55,.1],[0,s*.5,Math.PI*-.1]);
+     limb([s*.68,9.05,.05],[s*.6,5.05,.05],.17,.15,M.bone);sph(.22,M.bone,[s*.6,4.95,.2]);limb([s*.6,4.9,.05],[s*.58,.95,-.1],.14,.11,M.bone);seg([s*.85,4.8,0],[s*.8,1.0,-.15],.06,.05,M.bone);});},
+ organs:()=>{},vessels:()=>{}
+};
+
+/* ---------- organs (clickable) ---------- */
+const SYS={nerv:'Нервова',resp:'Дихальна',circ:'Серце і судини',dig:'Травна',urin:'Сечова',bone:'Скелет'};
+const O=[
+ {id:'brain',n:'Мозок',sys:'nerv',L:'organs',b:()=>bumpy(.8,.06,9,M.brain,[0,16.75,-.02],[.95,.78,1.1]),
+  what:'Головний «комп\'ютер» тіла: думає, пам\'ятає, бачить через очі, керує кожним рухом.',fact:'Важить 1,3–1,4 кг і використовує близько 20% усієї енергії тіла.',tip:'Спи 7–9 годин і завжди одягай шолом на квадроцикл.'},
+ {id:'spinal',n:'Спинний мозок',sys:'nerv',L:'organs',b:()=>tube([[0,15.9,-.4],[0,14,-.72],[0,12,-.6],[0,10,-.78],[0,9.6,-.75]],.07,M.nerve),
+  what:'«Кабель» усередині хребта: по ньому мозок передає команди тілу.',fact:'Довжина близько 45 см, товщина як палець.',tip:'Бережи спину: важке піднімай ногами, а не спиною.'},
+ {id:'trachea',n:'Трахея',sys:'resp',L:'organs',b:()=>{tube([[0,15.5,.35],[0,14.6,.3],[0,13.6,.15]],.14,M.trachea);tube([[0,13.6,.15],[.5,13.2,.05],[.9,12.9,0]],.09,M.trachea);tube([[0,13.6,.15],[-.5,13.2,.05],[-.9,12.9,0]],.09,M.trachea);},
+  what:'Дихальна трубка від горла до легень.',fact:'Тримає форму завдяки хрящовим кільцям.',tip:'Не дихай вихлопом — заводь квадрик тільки надворі.'},
+ {id:'lung_l',n:'Ліва легеня',sys:'resp',L:'organs',breath:1,b:()=>sph(.8,M.lung,[1.0,12.75,-.05],[1,1.75,1.05]),
+  what:'Ліва легеня: бере кисень з повітря і віддає в кров, а забирає вуглекислий газ.',fact:'Ліва трохи менша за праву — щоб звільнити місце для серця.',tip:'Не кури і частіше гуляй надворі.'},
+ {id:'lung_r',n:'Права легеня',sys:'resp',L:'organs',breath:1,b:()=>sph(.86,M.lung,[-1.0,12.75,-.05],[1,1.7,1.05]),
+  what:'Права легеня: має три частки (ліва — дві).',fact:'Площа всіх легеневих мішечків — як тенісний корт.',tip:'Біг і плавання тренують легені.'},
+ {id:'heart',n:'Серце',sys:'circ',L:'organs',beat:1,b:()=>{const h=sph(.5,M.heart,[.32,12.35,.5],[1,1.2,.9],[0,0,-.5]);sph(.32,M.heart,[.05,12.75,.42]);sph(.3,M.heart,[.55,12.7,.38]);},
+  what:'Насос розміром з твій кулак: качає кров по всьому тілу.',fact:'Б\'ється 60–100 разів на хвилину — це близько 100 000 ударів за день.',tip:'Рух щодня, менше солі й без куріння.'},
+ {id:'aorta',n:'Аорта (артерії)',sys:'circ',L:'vessels',b:()=>{tube([[.25,12.8,.45],[.1,13.45,.25],[-.05,13.2,-.35],[.15,12,-.5],[.15,10,-.45],[.12,9.1,-.3]],.13,M.artery);
+   [-1,1].forEach(s=>{tube([[.12,9.1,-.3],[s*.5,8.7,-.05],[s*.62,6.5,.1],[s*.6,4.8,0],[s*.58,1.2,-.15]],.08,M.artery);tube([[.1,13.4,.2],[s*.6,14.6,.1],[s*1.9,14.1,0],[s*2.3,11.5,.15],[s*2.45,9.2,.3]],.05,M.artery);});
+   tube([[0,13.4,.25],[.2,14.6,.3],[.3,15.6,.25],[.3,16.3,.1]],.05,M.artery);},
+  what:'Найбільша артерія: несе свіжу кров з киснем від серця до всього тіла.',fact:'Діаметр близько 2,5 см — як шланг.',tip:'Тиск варто міряти хоча б раз на рік.'},
+ {id:'vena',n:'Порожниста вена (вени)',sys:'circ',L:'vessels',b:()=>{tube([[-.15,14.2,.2],[-.2,12.7,.3],[-.25,11,-.3],[-.2,9.1,-.25]],.13,M.vein);
+   [-1,1].forEach(s=>tube([[-.2,9.1,-.25],[s*.45,8.7,0],[s*.52,6.5,.15],[s*.5,4.8,.05],[s*.48,1.2,-.1]],.08,M.vein));tube([[-.15,14.2,.2],[-.3,15.6,.2],[-.3,16.3,.05]],.05,M.vein);},
+  what:'Великі вени повертають використану кров назад до серця.',fact:'Кров у венах темніша, бо в ній менше кисню.',tip:'Довго сидиш — вставай і розминай ноги.'},
+ {id:'esophagus',n:'Стравохід',sys:'dig',L:'organs',b:()=>tube([[0,15.6,-.15],[0,14.2,-.35],[.05,12.8,-.3],[.3,11.9,.2]],.1,M.eso),
+  what:'Трубка від рота до шлунка, по ній іде їжа.',fact:'Довжина близько 25 см. Їжа проходить нею за кілька секунд.',tip:'Пережовуй їжу як слід.'},
+ {id:'liver',n:'Печінка',sys:'dig',L:'organs',b:()=>sph(.82,M.liver,[-.6,11.25,.3],[1.55,.72,.95],[0,0,.22]),
+  what:'Найбільший внутрішній орган: чистить кров від отрут, робить жовч і зберігає запас енергії.',fact:'Важить близько 1,5 кг і вміє відростати після пошкодження.',tip:'Менше алкоголю і жирної їжі.'},
+ {id:'gall',n:'Жовчний міхур',sys:'dig',L:'organs',b:()=>sph(.18,M.gall,[-.45,10.85,.85],[.8,1.4,.8],[0,0,.4]),
+  what:'Мішечок, де зберігається жовч — вона допомагає перетравлювати жир.',fact:'Розміром з маленьку грушу.',tip:'Їж регулярно, без великих перерв.'},
+ {id:'stomach',n:'Шлунок',sys:'dig',L:'organs',b:()=>tube([[.3,11.9,.25],[.85,11.65,.45],[1.05,11.1,.5],[.75,10.65,.55],[.15,10.75,.5],[-.15,10.95,.45]],.36,M.stomach,false,20),
+  what:'Мішок, де їжа перемішується з кислотою і починає перетравлюватись.',fact:'Може розтягнутись до 1,5 л.',tip:'Не їж пізно перед сном.'},
+ {id:'spleen',n:'Селезінка',sys:'circ',L:'organs',b:()=>sph(.28,M.spleen,[1.35,11.35,-.35],[.8,1.8,1.1]),
+  what:'Фільтрує кров і допомагає імунітету боротися з інфекціями.',fact:'Розміром з кулак, лежить зліва під ребрами.',tip:'Удар у лівий бік при падінні — привід показатися лікарю.'},
+ {id:'pancreas',n:'Підшлункова залоза',sys:'dig',L:'organs',b:()=>tube([[-.45,10.5,.05],[.2,10.55,-.1],[.8,10.75,-.15],[1.15,10.95,-.25]],.15,M.pancreas),
+  what:'Робить соки для травлення та інсулін, який керує цукром у крові.',fact:'Довжина близько 15 см.',tip:'Менше солодких напоїв.'},
+ {id:'kidney_l',n:'Ліва нирка',sys:'urin',L:'organs',b:()=>sph(.32,M.kidney,[.85,10.3,-.65],[.75,1.45,.65],[0,0,-.2]),
+  what:'Фільтр: чистить кров і робить сечу.',fact:'За добу пропускає через себе близько 180 л крові.',tip:'Пий достатньо води.'},
+ {id:'kidney_r',n:'Права нирка',sys:'urin',L:'organs',b:()=>sph(.32,M.kidney,[-.85,10.15,-.65],[.75,1.45,.65],[0,0,.2]),
+  what:'Права нирка трохи нижче за ліву, бо зверху печінка.',fact:'Кожна нирка — розміром з кулак.',tip:'Не терпи довго, коли хочеш у туалет.'},
+ {id:'bladder',n:'Сечовий міхур',sys:'urin',L:'organs',b:()=>{sph(.38,M.bladder,[0,8.45,.45],[1,.85,.9]);[-1,1].forEach(s=>tube([[s*.75,9.95,-.6],[s*.6,9.2,-.3],[s*.2,8.6,.3]],.04,M.bladder));},
+  what:'Мішечок, де збирається сеча, а від нирок до нього йдуть тонкі трубки — сечоводи.',fact:'Вміщує 400–600 мл.',tip:'Пий воду рівномірно протягом дня.'},
+ {id:'small',n:'Тонкий кишечник',sys:'dig',L:'organs',b:()=>{const pts=[];for(let i=0;i<=220;i++){const t=i/220;pts.push([.7*Math.sin(t*28),9.95-1.25*t+.12*Math.sin(t*61),.45+.25*Math.cos(t*19)]);}tube(pts,.13,M.small,false,10);},
+  what:'Тут з їжі всмоктується все корисне в кров.',fact:'Довжина 5–6 метрів! Складений у животі в клубок.',tip:'Овочі й клітковина — їжа для здорового кишечника.'},
+ {id:'large',n:'Товстий кишечник',sys:'dig',L:'organs',b:()=>{const c=new THREE.CatmullRomCurve3([[-1.0,8.75,.35],[-1.15,9.6,.4],[-1.1,10.3,.45],[0,10.15,.62],[1.1,10.3,.45],[1.2,9.5,.35],[1.05,8.75,.3],[.5,8.5,.2],[.05,8.35,-.4],[0,8.0,-.5]].map(p=>V3(...p)));
+   for(let i=0;i<=56;i++){const p=c.getPoint(i/56);sph(.27-.06*(i>46?1:0),M.large,p.toArray(),null,null,14);}},
+  what:'Забирає воду з залишків їжі і формує відходи.',fact:'Довжина близько 1,5 м, обрамлює тонкий кишечник рамкою.',tip:'Пий воду і рухайся — кишечник любить рух.'},
+ {id:'skull',n:'Череп',sys:'bone',L:'skeleton',ref:1,what:'Кістяна «каска», яка захищає мозок.',fact:'Складається з 22 кісток, зрощених між собою.',tip:'Шолом рятує саме череп.'},
+ {id:'spine',n:'Хребет',sys:'bone',L:'skeleton',ref:1,what:'Стовп з хребців: тримає тіло прямо і захищає спинний мозок.',fact:'33–34 хребці.',tip:'На квадроциклі на ямах трохи вставай на підніжки — так менше б\'є по хребту.'},
+ {id:'ribs',n:'Ребра',sys:'bone',L:'skeleton',ref:1,what:'Клітка з 12 пар ребер, яка захищає серце і легені.',fact:'Ребра рухаються, коли ти дихаєш.',tip:'Удар грудьми об кермо — привід зробити рентген.'},
+];
+
+/* ---------- scene ---------- */
+const view=$('#view'),cv=$('#cv');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#121417');
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(),.04).texture;
+const key=new THREE.DirectionalLight('#ffffff',.9);key.position.set(6,14,10);scene.add(key);
+const rim=new THREE.DirectionalLight('#ffd9a0',.6);rim.position.set(-8,10,-8);scene.add(rim);
+{const disc=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.7,.25,80),S('#34373c',.55,.3));disc.position.y=-.13;scene.add(disc);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(4.55,.035,6,120),new THREE.MeshBasicMaterial({color:'#f0a93a'}));ring.rotation.x=Math.PI/2;ring.position.y=.01;scene.add(ring);}
+const camera=new THREE.PerspectiveCamera(32,1,.1,200);
+const controls=new THREE.OrbitControls(camera,cv);controls.target.set(0,9,0);camera.position.set(11,12,36);controls.minDistance=3;controls.maxDistance=60;controls.update();
+
+const groups={};
+Object.keys(LAYERS).forEach(k=>{G=new THREE.Group();groups[k]=G;LAYERS[k]();scene.add(G);});
+const pick=[];
+O.forEach(o=>{if(o.ref){return;}G=groups[o.L];const before=G.children.length;o.b();o.meshes=G.children.slice(before);
+ o.meshes.forEach(m=>{m.userData.id=o.id;pick.push(m);});const bx=new THREE.Box3();o.meshes.forEach(m=>bx.expandByObject(m));o.center=bx.getCenter(V3());});
+// skeleton references
+const skel=groups.skeleton.children;const ref={skull:skel.slice(0,2),spine:skel.slice(2,26),ribs:skel.slice(26,51)};
+O.filter(o=>o.ref).forEach(o=>{o.meshes=ref[o.id];o.meshes.forEach(m=>{m.userData.id=o.id;pick.push(m);});const bx=new THREE.Box3();o.meshes.forEach(m=>bx.expandByObject(m));o.center=bx.getCenter(V3());});
+const byId=Object.fromEntries(O.map(o=>[o.id,o]));
+$('#loading').remove();
+
+/* ---------- state & render ---------- */
+let sel=null,sysSel=null,peel=0,alive=false,pending=false,cam=null;
+const vis={clothes:true,skin:true,skeleton:true,organs:true,vessels:true};
+function req(){if(!pending){pending=true;requestAnimationFrame(frame);}}
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function frame(t){pending=false;
+ if(cam){const k=Math.min(1,(t-cam.t0)/700),e=ease(k);controls.target.lerpVectors(cam.a,cam.b,e);camera.position.lerpVectors(cam.p,cam.q,e);controls.update();if(k<1)req();else cam=null;}
+ if(alive){const hb=1+.07*Math.pow(Math.max(0,Math.sin(t/1000*Math.PI*2*1.15)),8),br=1+.045*Math.sin(t/1000*Math.PI*2*.25);
+   byId.heart.meshes.forEach(m=>m.scale.copy(m.userData.s0).multiplyScalar(hb));['lung_l','lung_r'].forEach(id=>byId[id].meshes.forEach(m=>{m.scale.copy(m.userData.s0);m.scale.x*=br;m.scale.z*=br;m.scale.y*=1+(br-1)*1.6;}));req();}
+ renderer.render(scene,camera);placeTag();}
+O.forEach(o=>o.meshes.forEach(m=>m.userData.s0=m.scale.clone()));
+function fly(target,dist,dir){const d=(dir||camera.position.clone().sub(controls.target)).clone().normalize();cam={t0:performance.now(),a:controls.target.clone(),b:target.clone(),p:camera.position.clone(),q:target.clone().add(d.multiplyScalar(dist))};req();}
+controls.addEventListener('change',req);
+function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();
+ if(!resize.done&&r.width){resize.done=true;if(camera.aspect<.8){camera.position.set(11,12,36).sub(controls.target).multiplyScalar(1.12).add(controls.target);controls.update();}}req();}
+new ResizeObserver(resize).observe(view);
+
+/* ---------- appearance ---------- */
+const fadeMats=new Map();
+function faded(mat,op){let m=fadeMats.get(mat);if(!m){m=mat.clone();m.transparent=true;m.depthWrite=false;fadeMats.set(mat,m);}m.opacity=op;return m;}
+function paint(){
+ const cl=Math.max(0,1-peel/45),sk=Math.max(0,1-Math.max(0,peel-35)/45);
+ groups.clothes.visible=vis.clothes&&cl>0.02;groups.skin.visible=vis.skin&&sk>0.02;
+ groups.clothes.children.forEach(m=>m.material=cl>=.999?m.userData.orig:faded(m.userData.orig,cl*.9));
+ groups.skin.children.forEach(m=>m.material=sk>=.999?m.userData.orig:faded(m.userData.orig,Math.max(.08,sk*.85)));
+ const inside=peel>25||(!vis.skin&&!vis.clothes);['skeleton','organs','vessels'].forEach(k=>groups[k].visible=vis[k]&&inside);
+ O.forEach(o=>{const hot=o.id===sel,dim=sysSel&&o.sys!==sysSel;
+   o.meshes.forEach(m=>{m.material=dim?GHOST:m.userData.orig;
+     if(hot){if(!m.userData.hl){const h=new THREE.Mesh(m.geometry,HOT);h.renderOrder=10;h.raycast=()=>{};m.add(h);m.userData.hl=h;}m.userData.hl.visible=true;}else if(m.userData.hl)m.userData.hl.visible=false;});});
+ req();}
+
+/* ---------- label ---------- */
+const tag=$('#tag'),tmp=V3();
+function placeTag(){if(!sel){tag.hidden=true;return;}tmp.copy(byId[sel].center).project(camera);if(tmp.z>1){tag.hidden=true;return;}const r=view.getBoundingClientRect();
+ tag.hidden=false;tag.textContent=byId[sel].n;tag.style.left=((tmp.x+1)/2*r.width)+'px';tag.style.top=((1-tmp.y)/2*r.height)+'px';}
+
+/* ---------- UI ---------- */
+function card(){const c=$('#card');if(!sel){c.innerHTML='<div class="card"><h3>Загляни всередину</h3><p>Потягни повзунок зверху вправо: спочатку зникне одяг, потім шкіра, і стане видно органи. Тапни будь-який орган — я розповім, що він робить.</p><p class="tip">Натисни «♥ Оживити» — серце почне битися, а легені дихати.</p></div>';return;}
+ const o=byId[sel];c.innerHTML='<div class="card"><h3>'+esc(o.n)+'</h3><div class="sys">'+esc(SYS[o.sys])+' система</div><p>'+esc(o.what)+'</p><p class="fact"><b>Цікаво:</b> '+esc(o.fact)+'</p><p class="tip"><b>Як берегти:</b> '+esc(o.tip)+'</p></div>';}
+function select(id,focus){sel=id;paint();card();if(id&&focus){const o=byId[id];if(peel<80){peel=85;$('#peel').value=85;paint();}fly(o.center,o.id==='brain'||o.id==='skull'?7:9);}}
+$('#plist').innerHTML=O.map(o=>'<li><button data-o="'+o.id+'">'+esc(o.n)+'</button></li>').join('');
+$('#sysChips').innerHTML='<button class="chip" data-s="" aria-pressed="true">Усе</button>'+Object.entries(SYS).map(([k,n])=>'<button class="chip" data-s="'+k+'" aria-pressed="false">'+esc(n)+'</button>').join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){select(b.dataset.o,true);return;}
+ const s=e.target.closest('[data-s]');if(s){sysSel=s.dataset.s||null;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.s||null)===sysSel)));if(sysSel&&peel<80){peel=85;$('#peel').value=85;}if(sysSel==='bone'){vis.skeleton=true;}paint();}});
+$('#peel').addEventListener('input',e=>{peel=+e.target.value;paint();});
+document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer;vis[k]=!vis[k];b.setAttribute('aria-pressed',String(vis[k]));paint();}));
+const VIEWS={front:[0,6,38],side:[38,6,0],back:[0,6,-38],torso:[3,4,13]};
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{const v=V3(...VIEWS[b.dataset.view]);const t=b.dataset.view==='torso'?V3(0,11.5,0):V3(0,9,0);fly(t,v.length()*(camera.aspect<.8?1.4:1),v);}));
+$('#aliveBtn').addEventListener('click',()=>{alive=!alive;$('#aliveBtn').textContent=alive?'■ Зупинити':'♥ Оживити';if(!alive){O.forEach(o=>o.meshes.forEach(m=>m.scale.copy(m.userData.s0)));}if(alive&&peel<80){peel=85;$('#peel').value=85;paint();}req();});
+// search
+const q=$('#q'),res=$('#results');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();if(!v){res.hidden=true;return;}const h=O.filter(o=>o.n.toLowerCase().includes(v)||SYS[o.sys].toLowerCase().includes(v));
+ res.hidden=false;res.innerHTML=h.length?h.map(o=>'<li><button data-o="'+o.id+'">'+esc(o.n)+'</button></li>').join(''):'<li style="padding:8px 12px;color:var(--ink-soft)">Не знайшов. Спробуй: серце, легені, нирки.</li>';});
+res.addEventListener('click',()=>{res.hidden=true;q.blur();});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-o]');if(b)b.click();}});
+// picking
+const ray=new THREE.Raycaster();let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6)return;const r=cv.getBoundingClientRect();
+ ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
+ const hit=ray.intersectObjects(pick,false).find(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent;}return !(sysSel&&byId[h.object.userData.id].sys!==sysSel);});
+ select(hit?hit.object.userData.id:null,false);});
+
+/* ---------- spatial photo ---------- */
+const sp={};
+function spOpen(){$('#spatial').hidden=false;if(!sp.r){sp.r=new THREE.WebGLRenderer({canvas:$('#spCv'),antialias:true});sp.r.setPixelRatio(Math.min(devicePixelRatio||1,2));sp.r.outputEncoding=THREE.sRGBEncoding;
+  sp.s=new THREE.Scene();sp.s.background=new THREE.Color('#0b0c0e');sp.c=new THREE.PerspectiveCamera(30,1,.1,50);const L=new THREE.TextureLoader();
+  sp.m=new THREE.Mesh(new THREE.PlaneGeometry(1,1,200,250),new THREE.ShaderMaterial({uniforms:{map:{value:null},dep:{value:null}},
+   vertexShader:'uniform sampler2D dep;varying vec2 v;void main(){v=uv;vec3 p=position;p.z+=pow(texture2D(dep,uv).r,1.3)*.32;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+   fragmentShader:'uniform sampler2D map;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(map,v).rgb,1.);}'}));sp.s.add(sp.m);
+  L.load('photos/me.jpg',t=>{t.encoding=THREE.sRGBEncoding;sp.m.material.uniforms.map.value=t;sp.ar=t.image.width/t.image.height;sp.m.scale.set(sp.ar,1,1);spFit();});
+  L.load('depth/me.png',t=>sp.m.material.uniforms.dep.value=t);
+  sp.tx=0;sp.ty=0;sp.px=0;sp.py=0;sp.idle=0;const c=$('#spCv');c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();sp.tx=(e.clientX-r.left)/r.width*2-1;sp.ty=(e.clientY-r.top)/r.height*2-1;sp.idle=performance.now();});
+  new ResizeObserver(spFit).observe($('#spStage'));}
+ spFit();if(!sp.raf)sp.raf=requestAnimationFrame(spLoop);}
+function spFit(){const r=$('#spStage').getBoundingClientRect();if(!r.width||!sp.r)return;sp.r.setSize(r.width,r.height,false);sp.c.aspect=r.width/r.height;sp.c.updateProjectionMatrix();
+ const vH=2*Math.tan(15*Math.PI/180),ar=sp.ar||.8;sp.d=Math.max(1.08/vH,ar*1.08/(sp.c.aspect*vH));}
+function spLoop(t){if($('#spatial').hidden){sp.raf=0;return;}sp.raf=requestAnimationFrame(spLoop);const idle=t-sp.idle>2500;const gx=idle?Math.sin(t/1700)*.7:sp.tx,gy=idle?Math.sin(t/2300)*.35:sp.ty;
+ sp.px+=(gx-sp.px)*.06;sp.py+=(gy-sp.py)*.06;const d=sp.d||3;sp.c.position.set(sp.px*.2*d/3,-sp.py*.13*d/3,d);sp.c.lookAt(0,0,.15);if(sp.m.material.uniforms.map.value&&sp.m.material.uniforms.dep.value)sp.r.render(sp.s,sp.c);}
+$('#meBtn').addEventListener('click',spOpen);$('#spClose').addEventListener('click',()=>$('#spatial').hidden=true);
+
+paint();card();resize();
+})();
+</script>
