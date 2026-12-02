@@ -1,0 +1,547 @@
+<title>Розбірка Sportsman 500</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: workshop sheet — the 3D line drawing is the page, a service-manual side panel carries the steps. */
+:root{
+  --paper:#eceeed; --paper-2:#f7f8f7; --ink:#1a1f22; --ink-soft:#5b6469; --rule:#c9cfd0;
+  --accent:#d9480f; --accent-soft:rgba(217,72,15,.12); --block:#1c64a8; --ok:#2f7d4a;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#141819; --paper-2:#1c2123; --ink:#dde3e4; --ink-soft:#97a2a6; --rule:#323a3d;
+  --accent:#ff8a4c; --accent-soft:rgba(255,138,76,.16); --block:#6eb0ff; --ok:#6fcf8f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141819; --paper-2:#1c2123; --ink:#dde3e4; --ink-soft:#97a2a6; --rule:#323a3d;
+  --accent:#ff8a4c; --accent-soft:rgba(255,138,76,.16); --block:#6eb0ff; --ok:#6fcf8f; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-bottom:1px solid var(--rule);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-family:var(--f-head);font-size:19px;letter-spacing:.01em;font-weight:700}
+.brand span{font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase}
+.search{position:relative;flex:1 1 260px;max-width:460px;margin-left:auto}
+.search input{width:100%;font:inherit;font-size:15px;padding:9px 12px 9px 34px;border:1px solid var(--ink);border-radius:2px;background:var(--paper-2);color:var(--ink)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink-soft)}
+.results{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--paper-2);border:1px solid var(--ink);margin:0;padding:4px 0;list-style:none;max-height:320px;overflow:auto}
+.results li button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 12px;cursor:pointer}
+.results li button:hover,.results li button.on{background:var(--accent-soft)}
+.results small{color:var(--ink-soft);font-family:var(--f-mono);font-size:11px}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.view{position:relative;min-height:0;overflow:hidden;border-right:1px solid var(--rule)}
+.view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.tag{position:absolute;pointer-events:none;font-family:var(--f-mono);font-size:12px;background:var(--ink);color:var(--paper);padding:3px 7px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px))}
+.tag::after{content:"";position:absolute;left:50%;bottom:-5px;width:1px;height:5px;background:var(--ink)}
+.tools{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.tools button,.btn{pointer-events:auto;border:1px solid var(--ink);background:var(--paper-2);padding:6px 10px;border-radius:2px;cursor:pointer;font-size:13px}
+.tools button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.hint{position:absolute;top:10px;left:max(12px,env(safe-area-inset-left,0px));font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);pointer-events:none;max-width:70%}
+.legend{position:absolute;top:10px;right:12px;display:flex;flex-direction:column;gap:3px;font-family:var(--f-mono);font-size:11px;color:var(--ink-soft);pointer-events:none;text-align:right}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-left:6px}
+
+aside{overflow:auto;min-height:0;padding-block:14px 40px;padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px;background:var(--paper-2)}
+h2{font-family:var(--f-head);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--paper);padding:5px 9px;border-radius:99px;cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.sym-note{margin:8px 0 0;font-size:13px;color:var(--ink-soft)}
+
+.card{border:1px solid var(--ink);background:var(--paper);padding:14px}
+.card h3{font-family:var(--f-head);font-size:22px;line-height:1.15;margin:0;text-wrap:balance}
+.card .en{font-family:var(--f-mono);font-size:12px;color:var(--ink-soft);margin-top:2px}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 7px;border:1px solid currentColor;border-radius:2px;margin-top:8px;letter-spacing:.03em}
+.pill.on{color:var(--ok)} .pill.off{color:var(--accent)} .pill.blk{color:var(--block)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.route{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--block);background:var(--paper-2);font-size:13px}
+.route ol{margin:6px 0 0;padding-left:20px}
+.route li{margin:2px 0}
+.linkbtn{border:0;background:none;padding:0;color:var(--block);text-decoration:underline;cursor:pointer}
+.steps h4{font-family:var(--f-head);font-size:15px;margin:14px 0 6px;font-weight:600}
+.steps ol{margin:0;padding-left:20px}
+.steps li{margin:4px 0}
+.steps p{margin:4px 0}
+.warn{border-left:3px solid var(--accent);padding:6px 10px;background:var(--accent-soft);font-size:13px;margin-top:10px}
+.ext{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13px}
+.ext a{color:var(--block)}
+.empty{color:var(--ink-soft)}
+.stack ol{margin:0;padding-left:22px;font-variant-numeric:tabular-nums}
+.stack li{margin:3px 0}
+details{border-top:1px solid var(--rule);padding-top:6px}
+details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding:4px 0}
+.plist{list-style:none;margin:4px 0 8px;padding:0}
+.plist button{border:0;background:none;padding:3px 0;cursor:pointer;text-align:left;width:100%;display:flex;justify-content:space-between;gap:8px}
+.plist button:hover{color:var(--accent)}
+.plist small{font-family:var(--f-mono);font-size:11px;color:var(--ink-soft)}
+.disclaim{font-size:12px;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:10px}
+
+@media (max-width:820px){
+  .app{height:auto;min-height:100%}
+  .main{grid-template-columns:1fr}
+  .view{height:56vh;min-height:320px;border-right:0;border-bottom:1px solid var(--rule)}
+  aside{overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .legend{display:none}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand"><b>Polaris Sportsman 500 EFI</b><span>схема розбирання · AWD · ~2006–2013</span></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Напиши деталь: поршень, свічка, ремінь…" aria-label="Пошук деталі">
+      <ul class="results" id="results" hidden></ul>
+    </div>
+  </header>
+  <div class="main">
+    <div class="view" id="view">
+      <canvas id="cv"></canvas>
+      <div class="hint" id="hint">Крути пальцем / мишкою · два пальці — зсув і зум · тапни деталь</div>
+      <div class="legend"><span>вибрана <i style="border-color:var(--accent)"></i></span><span>заважає <i style="border-color:var(--block)"></i></span><span>знята <i style="border-top-style:dashed;border-color:var(--ink-soft)"></i></span></div>
+      <div class="tag" id="tag" hidden></div>
+      <div class="tools">
+        <button data-view="iso">3/4</button><button data-view="front">Спереду</button><button data-view="left">Зліва</button><button data-view="right">Справа</button><button data-view="top">Зверху</button>
+        <button id="hideGhost" aria-pressed="false">Сховати зняте</button>
+        <button id="allOff">Розібрати все</button><button id="allOn">Зібрати все</button>
+      </div>
+    </div>
+    <aside>
+      <section>
+        <h2>Що не так?</h2>
+        <div class="chips" id="chips"></div>
+        <p class="sym-note" id="symNote" hidden></p>
+      </section>
+      <section id="detail"></section>
+      <section class="stack">
+        <h2>Знято · ставити назад зверху вниз</h2>
+        <div id="stack"></div>
+      </section>
+      <section>
+        <h2>Усі деталі</h2>
+        <div id="tree"></div>
+      </section>
+      <p class="disclaim">Це схематична модель: розташування і порядок розбирання показані приблизно, щоб зрозуміти, що за чим стоїть. Розміри болтів, моменти затягування й об'єми рідин бери з сервісного мануалу на свій рік (номер VIN на рамі зліва спереду).</p>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- geometry helpers (units ≈ 10 cm; +x = forward, +y = up, +z = right side) ---------- */
+const B=(x,y,z,sx,sy,sz)=>({t:'b',p:[x,y,z],s:[sx,sy,sz]});
+const C=(x,y,z,r,h,ax='y',seg=16)=>({t:'c',p:[x,y,z],r,h,ax,seg});
+const T=(a,b,r=0.18,seg=10)=>({t:'t',a,b,r,seg});
+const R=(x,y,z,Rr,r,ax='z')=>({t:'r',p:[x,y,z],R:Rr,r,ax});
+
+const GROUPS={body:'Пластик і кузов',elec:'Електрика',fuel:'Паливо і повітря',cool:'Охолодження і вихлоп',eng:'Двигун',pvt:'Варіатор (PVT)',drive:'Ходова і привід'};
+
+const wheelSteps={off:["Поки колесо на землі — послаб гайки на пів-оберта.","Підніми цей кут домкратом, постав надійну підставку під раму.","Відкрути гайки до кінця, зніми колесо."],on:["Надінь колесо, гайки конусом до диска.","Закрути від руки, опусти на землю, дотягни хрест-навхрест."],tools:"балонний ключ або головка (найчастіше 17 мм — перевір), домкрат, підставка"};
+const wheel=(id,n,x,z)=>({id,n,en:'Wheel',k:'колесо шина диск',grp:'drive',deps:[],out:[0,0,z>0?5:-5],
+  g:[C(x,3.1,z,3.1,2.3,'z',28),C(x,3.1,z,1.8,2.0,'z',8)],...wheelSteps});
+
+const P=[
+/* --- body --- */
+{id:'seat',n:'Сидіння',en:'Seat',k:'сидушка седло сиденье',grp:'body',deps:[],out:[0,5,0],
+ g:[B(-2.6,8.65,0,6.6,1.1,3.4)],
+ off:["Знайди важіль-фіксатор під заднім краєм сидіння.","Потягни важіль вгору і підніми задню частину сидіння.","Потягни сидіння назад, щоб передні гачки вийшли з-під фіксаторів."],
+ on:["Заведи передні гачки під фіксатори спереду.","Натисни на задню частину до клацання. Смикни — не має зніматися."],tools:"без інструменту"},
+{id:'front_rack',n:'Передній багажник',en:'Front rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
+ g:[T([4.8,10.1,-3.6],[8.4,10.1,-3.6],.15),T([4.8,10.1,3.6],[8.4,10.1,3.6],.15),T([8.4,10.1,-3.6],[8.4,10.1,3.6],.15),T([4.8,10.1,-3.6],[4.8,10.1,3.6],.15),T([6.6,10.1,-3.6],[6.6,10.1,3.6],.1)],
+ off:["Відкрути болти кріплення багажника до рами (зазвичай 4 шт.).","Зніми багажник вгору."],on:["Постав на місце, закрути болти від руки, потім дотягни хрест-навхрест."],tools:"головка 13 мм (перевір), тріскачка"},
+{id:'rear_rack',n:'Задній багажник',en:'Rear rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
+ g:[T([-8.6,10.1,-3.6],[-4.6,10.1,-3.6],.15),T([-8.6,10.1,3.6],[-4.6,10.1,3.6],.15),T([-8.6,10.1,-3.6],[-8.6,10.1,3.6],.15),T([-4.6,10.1,-3.6],[-4.6,10.1,3.6],.15),T([-6.6,10.1,-3.6],[-6.6,10.1,3.6],.1)],
+ off:["Відкрути болти кріплення багажника до рами.","Зніми багажник вгору."],on:["Болти від руки, потім дотягни хрест-навхрест."],tools:"головка 13 мм (перевір), тріскачка"},
+{id:'pod',n:'Кожух керма з приладами',en:'Handlebar pod / instrument cluster',k:'спідометр приборка панель фара руль кермо',grp:'body',deps:[],out:[0,3,0],
+ g:[B(3.0,10.4,0,1.5,0.8,2.6),C(3.0,10.9,0,0.55,0.25,'y',20)],
+ off:["Викрути гвинти знизу кожуха.","Підніми кожух, від'єднай роз'єм приладової панелі (сфотографуй перед тим)."],on:["Підключи роз'єм, перевір прилади ключем запалювання, потім закрути гвинти."],tools:"хрестова викрутка / торкс"},
+{id:'side_L',n:'Бокова панель ліва',en:'Left side panel',k:'боковина пластик бок лева',grp:'body',deps:['seat'],out:[0,0,-5],
+ g:[B(-1.0,6.5,-2.95,3.6,2.4,0.2)],
+ off:["Сидіння має бути зняте.","Вийми пластикові пістони: піддягни центр плоскою викруткою, потім витягни весь пістон. Або викрути гвинти.","Обережно відтягни панель від язичків — старий пластик ламається."],
+ on:["Встав язички в пази, потім пістони/гвинти. Не перетягуй — пластик тріскає."],tools:"плоска викрутка, торкс"},
+{id:'side_R',n:'Бокова панель права',en:'Right side panel',k:'боковина пластик бок права',grp:'body',deps:['seat'],out:[0,0,5],
+ g:[B(-1.0,6.5,2.95,3.6,2.4,0.2)],
+ off:["Сидіння має бути зняте.","Вийми пістони або викрути гвинти.","Обережно відтягни панель від язичків."],on:["Язички в пази, потім пістони/гвинти без перетягування."],tools:"плоска викрутка, торкс"},
+{id:'front_cab',n:'Передній пластик (капот з крилами)',en:'Front cab / front fender',k:'капот крило передок пластик кузов',grp:'body',deps:['seat','front_rack','side_L','side_R'],out:[2,6,0],
+ g:[B(4.9,9.4,0,4.8,0.9,5.8),B(6.2,7.1,-4.6,4.6,0.35,2.9),B(6.2,7.1,4.6,4.6,0.35,2.9),B(3.9,8.2,-3.4,2.6,1.9,0.3),B(3.9,8.2,3.4,2.6,1.9,0.3)],
+ off:["Відкрути кришку бензобака (після зняття пластику закрути її назад, щоб не потрапило сміття).","Відкрути всі гвинти і пістони по краях крил, біля підніжок і спереду.","Від'єднай роз'єми фар — сфотографуй, куди що йде.","Підніми пластик і обережно проведи над кермом."],
+ on:["Опусти пластик, підключи фари.","Закрути гвинти/пістони, поверни кришку бака.","Перевір, що світять фари."],tools:"викрутки, торкси, головки 8–13 мм"},
+{id:'rear_cab',n:'Задній пластик',en:'Rear cab / rear fender',k:'заднее крыло пластик кузов',grp:'body',deps:['seat','rear_rack'],out:[-2,6,0],
+ g:[B(-5.4,9.4,0,4.6,0.9,5.8),B(-6.2,7.1,-4.6,4.6,0.35,2.9),B(-6.2,7.1,4.6,4.6,0.35,2.9)],
+ off:["Відкрути гвинти і пістони по краях.","Від'єднай роз'єм заднього ліхтаря.","Зніми пластик вгору і назад."],on:["Опусти, підключи ліхтар, закрути кріплення."],tools:"викрутки, торкси, головки 8–13 мм"},
+
+/* --- electrics --- */
+{id:'battery',n:'Акумулятор',en:'Battery',k:'акб аккумулятор батарея',grp:'elec',deps:['seat'],out:[0,6,0],
+ g:[B(-4.4,7.4,0,1.8,1.4,1.3),C(-4.9,8.2,0.35,.12,.25),C(-4.9,8.2,-0.35,.12,.25)],
+ off:["Вимкни запалювання.","Відкрути СПОЧАТКУ мінус (чорний), потім плюс (червоний).","Зніми притискну планку або гумку, витягни акумулятор."],
+ on:["Спочатку плюс (червоний), потім мінус (чорний).","Затягни клеми щільно — слабка клема дає «стартер не крутить»."],tools:"ключ 10 мм або хрестова викрутка",
+ warn:"Не клади ключ так, щоб він торкнувся обох клем одночасно."},
+{id:'ecu',n:'Блок керування (ECU)',en:'ECU',k:'мозги эбу компьютер блок',grp:'elec',deps:['seat'],out:[0,4,3],
+ g:[B(-4.2,7.3,1.65,1.1,0.9,0.35)],
+ off:["Відключи акумулятор.","Відщепни роз'єм: натисни фіксатор, не тягни за дроти.","Зніми блок з кріплення."],on:["Роз'єм до клацання, потім підключи акумулятор."],tools:"без інструменту / викрутка"},
+{id:'starter',n:'Стартер',en:'Starter motor',k:'стартер',grp:'elec',deps:['battery','side_R'],out:[0,2,4],
+ g:[C(-1.1,4.9,0.9,0.35,1.3,'z',14)],
+ off:["Акумулятор відключений!","Відкрути гайку товстого дроту на стартері.","Відкрути 2 болти кріплення, витягни стартер."],on:["Стартер на місце, 2 болти, потім товстий дріт.","Підключи акумулятор."],tools:"головки 10–12 мм"},
+{id:'stator_cover',n:'Кришка генератора',en:'Stator / magneto cover',k:'крышка генератора магнето',grp:'elec',deps:['side_R'],out:[0,0,5],
+ g:[C(-0.3,3.6,1.55,1.15,0.3,'z',20)],
+ off:["Підстав таз — може витекти масло.","Відкрути болти по периметру і зніми кришку (магніт тягне — це нормально)."],on:["Нова прокладка, болти хрест-навхрест.","Перевір рівень масла."],tools:"головка 8–10 мм"},
+{id:'stator',n:'Статор (генератор)',en:'Stator',k:'генератор зарядка катушки',grp:'elec',deps:['stator_cover'],carry:'stator_cover',out:[0,0,3],
+ g:[C(-0.3,3.6,1.25,0.9,0.25,'z',12)],
+ off:["Статор прикручений зсередини кришки: відкрути 3 гвинти і тримач дроту.","Маховик на колінвалу знімається тільки знімачем маховика."],on:["Дріт статора — через гумовий ущільнювач, щоб не перетерся."],tools:"торкс / шестигранник, знімач маховика"},
+
+/* --- fuel & air --- */
+{id:'airbox_lid',n:'Кришка повітряного фільтра',en:'Airbox lid',k:'крышка воздушного фильтра коробка',grp:'fuel',deps:['seat'],out:[0,4,0],
+ g:[B(-1.9,8.0,0,2.5,0.2,3.0)],off:["Сидіння зняте.","Відщепни защіпки по периметру кришки."],on:["Кришка рівно, всі защіпки клацнули."],tools:"без інструменту"},
+{id:'air_filter',n:'Повітряний фільтр',en:'Air filter',k:'воздушный фильтр воздух',grp:'fuel',deps:['airbox_lid'],out:[0,6,0],
+ g:[B(-1.9,7.35,0,2.3,1.1,2.8),C(-1.9,7.35,0,0.8,1.0,'y',10)],
+ off:["Відкрути хомут або фіксатор фільтра.","Витягни фільтр. Подивись у патрубок: має бути сухо і без пилу."],on:["Фільтр має сісти рівно по всьому колу. Щілина — пил прямо в двигун."],tools:"викрутка"},
+{id:'fuel_tank',n:'Паливний бак',en:'Fuel tank',k:'бак бензобак топливо бензин',grp:'fuel',deps:['front_cab'],out:[0,7,0],
+ g:[B(3.5,8.0,0,3.4,1.7,4.3),C(4.2,9.05,0.9,0.35,0.4,'y',12)],
+ off:["Бак має бути майже порожній (або злий бензин).","Відключи акумулятор.","Від'єднай роз'єм паливного насоса.","Від'єднай паливну трубку: натисни фіксатор швидкознімної муфти. Підклади ганчірку.","Відкрути кріплення бака, зніми вгору."],
+ on:["Бак на місце, кріплення.","Трубка до клацання, роз'єм насоса.","Ключ на запалювання — насос має загудіти на 2–3 с. Перевір, що ніде не капає."],tools:"головки 8–10 мм, ганчірка",
+ warn:"Бензин: без вогню, без куріння, на вулиці."},
+{id:'fuel_pump',n:'Паливний насос (у баку)',en:'Fuel pump',k:'бензонасос насос топливный',grp:'fuel',deps:['fuel_tank'],carry:'fuel_tank',out:[0,4,0],
+ g:[C(3.5,8.0,1.0,0.45,1.8,'y',12)],
+ off:["Бак знятий і порожній.","Відкрути гвинти або кільце фланця насоса зверху бака.","Обережно витягни насос разом із поплавком датчика рівня."],on:["Нова прокладка фланця, інакше тектиме бензин."],tools:"головка 8 мм / знімач кільця"},
+{id:'throttle_body',n:'Дросельна заслінка і форсунка',en:'Throttle body + injector (EFI)',k:'дроссель инжектор форсунка карбюратор впуск',grp:'fuel',deps:['seat','fuel_tank'],out:[0,4,0],
+ g:[C(-0.5,6.8,0,0.45,0.8,'x',12),C(-0.3,7.35,0,0.12,0.6,'y',8)],
+ off:["Відключи акумулятор.","Від'єднай роз'єми датчика дроселя (TPS) і форсунки.","Зніми паливну трубку з форсунки — буде трохи бензину.","Від'єднай трос газу.","Послаб хомути на патрубках, витягни корпус."],
+ on:["Патрубки до упору, хомути затягни.","Трос газу: ручка має повертатися сама, без заїдання."],tools:"викрутки, головка 8 мм"},
+
+/* --- cooling & exhaust --- */
+{id:'radiator',n:'Радіатор з вентилятором',en:'Radiator + fan',k:'радиатор охлаждение антифриз вентилятор',grp:'cool',deps:['front_cab','front_rack'],out:[6,1,0],
+ g:[B(7.1,6.2,0,0.45,2.6,4.0),C(6.6,6.2,0,1.1,0.3,'x',18)],
+ off:["Двигун ХОЛОДНИЙ. Не відкривай кришку радіатора на гарячому.","Злий антифриз у таз (нижній патрубок або зливна пробка).","Від'єднай роз'єм вентилятора.","Послаб хомути, зніми верхній і нижній патрубки.","Відкрути кріплення, зніми радіатор."],
+ on:["Залий антифриз, вижени повітря: прогрій з відкритою пробкою стравлювання і доливай.","Перевір, що вентилятор вмикається, коли двигун прогрівся."],tools:"викрутки, головки 8–10 мм, таз"},
+{id:'exhaust_pipe',n:'Випускна труба (коліно)',en:'Exhaust header pipe',k:'выхлоп выхлопная труба коллектор',grp:'cool',deps:['side_R'],out:[0,0,6],
+ g:[T([1.9,6.3,0.3],[2.7,5.5,1.4],.22),T([2.7,5.5,1.4],[-3.8,5.8,2.6],.22)],
+ off:["Тільки холодне!","Зніми пружини з'єднання з глушником (гачок для пружин або плоскогубці).","Відкрути гайки на голівці (заздалегідь побризкай WD-40, вони прикипають).","Витягни трубу."],on:["Нова прокладка вихлопу в голівку.","Гайки на голівці рівномірно, потім пружини."],tools:"головка 10–12 мм, WD-40, гачок для пружин"},
+{id:'muffler',n:'Глушник',en:'Muffler',k:'глушитель выхлоп',grp:'cool',deps:[],out:[-3,0,5],
+ g:[C(-5.6,6.6,3.0,0.75,3.2,'x',14)],off:["Зніми пружини з'єднання з трубою.","Відкрути болти кріплення до рами, зніми глушник назад."],on:["Глушник на трубу, кріплення, потім пружини."],tools:"головки 12–13 мм"},
+
+/* --- engine --- */
+{id:'oil_filter',n:'Масляний фільтр',en:'Oil filter',k:'фильтр масла масло',grp:'eng',deps:[],out:[3,0,2],
+ g:[C(2.3,3.3,0.9,0.4,0.7,'x',14)],
+ off:["Двигун теплий, але не гарячий.","Підстав таз.","Знімачем фільтра відкрути проти годинникової стрілки."],on:["Змасти гумку нового фільтра маслом.","Закрути від руки до торкання гумки і ще на 3/4 оберта. Без ключа."],tools:"знімач фільтра, таз",note:"Розташування фільтра і бака на різних роках відрізняється — звір з мануалом."},
+{id:'oil_tank',n:'Масляний бак',en:'Oil tank (dry sump)',k:'масляный бак масло щуп',grp:'eng',deps:['side_L'],out:[0,0,-5],
+ g:[B(-2.4,6.1,-2.0,1.4,1.3,0.8)],off:["Злий масло через зливну пробку.","Познач і від'єднай масляні шланги.","Відкрути кріплення."],on:["Шланги кожен на своє місце.","Залий масло, заведи, перевір рівень щупом на теплому."],tools:"головки, таз, маркер"},
+{id:'spark_plug',n:'Свічка запалювання',en:'Spark plug',k:'свеча свечка зажигание искра',grp:'eng',deps:['side_R'],out:[0,0,4],
+ g:[C(0.8,6.6,1.35,0.15,0.9,'z',8),C(0.8,6.6,1.9,0.25,0.4,'z',8)],
+ off:["Зніми ковпачок свічки — тягни за ковпачок, не за дріт.","Продуй гніздо, щоб сміття не впало в циліндр.","Свічним ключем відкрути проти годинникової стрілки."],
+ on:["Закрути від руки до упору.","Дотягни ключем: нова свічка — приблизно 1/2 оберта, стара — 1/8.","Надінь ковпачок до клацання."],tools:"свічний ключ"},
+{id:'valve_cover',n:'Клапанна кришка',en:'Valve cover',k:'клапанная крышка',grp:'eng',deps:['fuel_tank','spark_plug'],out:[0,5,0],
+ g:[B(0.8,7.3,0,2.0,0.5,2.0)],off:["Очисти все навколо від бруду.","Відкрути болти кришки.","Зніми кришку. Прокладку краще замінити."],on:["Нова прокладка, болти хрест-навхрест, без перетягування."],tools:"головка 8–10 мм"},
+{id:'cam_tensioner',n:'Натягувач ланцюга ГРМ',en:'Cam chain tensioner',k:'натяжитель цепи грм',grp:'eng',deps:['side_L','valve_cover'],out:[0,0,-4],
+ g:[C(0.0,6.3,-1.3,0.25,0.9,'z',10)],
+ off:["Спочатку виставити ВМТ (див. «Розподільчий вал»).","Відкрути заглушку натягувача, щоб послабити пружину.","Відкрути 2 болти, зніми натягувач."],
+ on:["Натягувач ставиться ПІСЛЯ розподільчого вала і зірочки.","Провернути колінвал вручну на 2 оберти і перевірити мітки."],tools:"головки 8–10 мм, плоска викрутка"},
+{id:'camshaft',n:'Розподільчий вал і зірочка',en:'Camshaft + sprocket',k:'распредвал распредвал грм зирочка цепь кулачки',grp:'eng',deps:['valve_cover','cam_tensioner'],out:[0,4,0],
+ g:[C(0.8,6.75,0,0.25,2.0,'z',10),C(0.8,6.75,-0.85,0.6,0.15,'z',18)],
+ off:["Виставити поршень у ВМТ такту стиснення: провертай колінвал, поки мітки на зірочці не збіжуться з мітками на голівці.","Сфотографуй мітки!","Зніми натягувач.","Відкрути болти зірочки, зніми ланцюг. Підв'яжи ланцюг дротом, щоб не впав у картер.","Зніми вал."],
+ on:["Мітки ВМТ — точно як на фото. Помилка на 1 зуб = зігнуті клапани.","Провернути вручну 2 оберти — не має бути упору."],tools:"головки, дріт, маркер",warn:"Найважливіший момент усього розбирання — мітки ГРМ."},
+{id:'cylinder_head',n:'Головка циліндра',en:'Cylinder head',k:'головка блока гбц голова',grp:'eng',deps:['valve_cover','camshaft','exhaust_pipe','throttle_body','spark_plug'],out:[0,5,0],
+ g:[B(0.8,6.5,0,2.2,1.1,2.2)],
+ off:["Злий антифриз.","Від'єднай патрубки охолодження від голівки.","Відкрути болти голівки від країв до центру, хрест-навхрест, по пів-оберта за раз.","Підніми голівку, проведи ланцюг ГРМ крізь отвір і тримай його дротом."],
+ on:["Чисті поверхні, тільки нова прокладка.","Болти від центру до країв хрест-навхрест, у 2–3 етапи. Момент — з мануалу."],tools:"головки 10–14 мм, динамометричний ключ"},
+{id:'valve_in',n:'Впускний клапан',en:'Intake valve',k:'клапан впуск впускной',grp:'eng',deps:['cylinder_head','camshaft'],carry:'cylinder_head',out:[-1,0,-4],
+ g:[C(0.3,6.3,0,0.08,1.3,'y',6),C(0.3,5.7,0,0.38,0.08,'y',14)],
+ off:["Потрібен стискач клапанних пружин.","Стисни пружину, вийми 2 сухарі (маленькі напівкільця, губляться!), зніми тарілку і пружину.","Виштовхни клапан у бік камери згоряння."],on:["Новий маслознімний ковпачок.","Сухарі посади на густе мастило, щоб не вискочили."],tools:"стискач пружин, магніт, пінцет"},
+{id:'valve_ex',n:'Випускний клапан',en:'Exhaust valve',k:'клапан выпуск выпускной',grp:'eng',deps:['cylinder_head','camshaft'],carry:'cylinder_head',out:[1,0,-4],
+ g:[C(1.3,6.3,0,0.08,1.3,'y',6),C(1.3,5.7,0,0.33,0.08,'y',14)],
+ off:["Як впускний: стискач, 2 сухарі, тарілка, пружина.","Виштовхни клапан у бік камери згоряння."],on:["Новий маслознімний ковпачок, сухарі на мастило."],tools:"стискач пружин, магніт"},
+{id:'cylinder',n:'Циліндр',en:'Cylinder',k:'цилиндр блок гильза',grp:'eng',deps:['cylinder_head'],out:[0,3,5],
+ g:[C(0.8,5.3,0,1.05,1.3,'y',16),B(0.8,5.3,0,2.3,0.12,2.3),B(0.8,5.0,0,2.3,0.12,2.3)],
+ off:["Тримай ланцюг ГРМ на дроті.","Постукай гумовим молотком знизу, щоб зірвати прокладку.","Підніми циліндр рівно вгору.","Закрий отвір картера чистою ганчіркою."],
+ on:["Нова прокладка.","Змасти стінки циліндра і кільця маслом.","Стисни кільця пальцями або оправкою і надінь циліндр."],tools:"гумовий молоток, ганчірка"},
+{id:'piston_pin',n:'Палець поршня зі стопорами',en:'Piston pin + circlips',k:'палец поршневой стопор',grp:'eng',deps:['cylinder'],out:[0,0,-5],
+ g:[C(0.8,5.3,0,0.22,1.7,'z',10)],
+ off:["Отвір картера закритий ганчіркою!","Довгогубцями вийми стопорне кільце з одного боку.","Виштовхни палець. Якщо туго — трохи підігрій поршень феном."],
+ on:["Стопори — тільки нові. Розріз стопора не на виїмці.","Перевір, що стопор сів у канавку по всьому колу."],tools:"довгогубці, фен"},
+{id:'piston',n:'Поршень',en:'Piston',k:'поршень поршни поршня',grp:'eng',deps:['piston_pin'],out:[0,4,0],
+ g:[C(0.8,5.45,0,0.92,0.75,'y',18)],
+ off:["Без пальця поршень знімається з шатуна.","Познач, де перед: стрілка на днищі зазвичай дивиться на випуск."],on:["Стрілка на днищі — в бік випуску (вперед)."],tools:"маркер"},
+{id:'piston_rings',n:'Поршневі кільця',en:'Piston rings',k:'кольца поршневые компрессия',grp:'eng',deps:['piston'],carry:'piston',out:[0,2,0],
+ g:[R(0.8,5.65,0,0.92,0.04,'y'),R(0.8,5.5,0,0.92,0.04,'y'),R(0.8,5.35,0,0.92,0.04,'y')],
+ off:["Розводь замки кільця пальцями або знімачем, знімай по одному зверху вниз.","Запам'ятай порядок і бік: мітка «TOP» або крапка — вгору."],on:["Мітки вгору.","Замки кілець розведи під кутом, не в одну лінію."],tools:"знімач кілець або пальці"},
+{id:'crankshaft',n:'Колінвал із шатуном',en:'Crankshaft + connecting rod',k:'коленвал шатун кривошип',grp:'eng',deps:['piston','stator','drive_clutch','starter','oil_filter'],out:[0,0,7],
+ g:[B(0.8,4.55,0,0.35,1.5,0.3),C(0.8,3.6,0,0.9,1.0,'z',18),C(0.8,3.6,0,0.25,4.4,'z',8)],
+ off:["Це капітальний ремонт: двигун знімають з рами.","Картер розбирають на дві половини.","Без досвіду і мануалу краще віддати в сервіс."],on:["Тільки за мануалом: зазори, нові сальники і підшипники."],tools:"повний набір, знімачі, прес",warn:"Рівень «сервіс»."},
+
+/* --- PVT --- */
+{id:'pvt_cover',n:'Кожух варіатора',en:'PVT / clutch cover',k:'кожух вариатора крышка вариатор клатч',grp:'pvt',deps:['side_L'],out:[0,0,-5],
+ g:[B(0.5,4.3,-2.4,5.0,2.8,0.4)],
+ off:["Може знадобитися зняти ліву підніжку або щиток.","Відкрути гвинти по периметру кожуха.","Зніми кожух разом з ущільнювачем."],on:["Ущільнювач цілий і на місці. Інакше вода у варіаторі і ремінь буксує."],tools:"головка 8 мм / торкс"},
+{id:'belt',n:'Ремінь варіатора',en:'Drive belt',k:'ремень вариатора ремінь пасок',grp:'pvt',deps:['pvt_cover'],out:[0,0,-3.5],
+ g:[T([2.0,5.15,-1.85],[-0.8,5.55,-1.85],.12),T([2.0,3.25,-1.85],[-0.8,3.25,-1.85],.12)],
+ off:["Розведи щоки веденого шківа: вкрути болт у різьбовий отвір щоки або поверни щоку з натиском.","Стягни ремінь з веденого шківа, потім з ведучого.","Познач напрям стрілки на ремені."],on:["Стрілка на ремені — за напрямом обертання.","Протри шківи від чорного пилу."],tools:"болт для розведення шківа"},
+{id:'drive_clutch',n:'Ведучий шків',en:'Drive clutch',k:'ведущий шкив вариатор',grp:'pvt',deps:['belt'],out:[2,0,-7],
+ g:[C(2.0,4.2,-1.85,0.95,0.45,'z',20)],off:["Потрібен знімач ведучого шківа Polaris.","Відкрути центральний болт (утримуючи шків), вкрути знімач — шків зійде з конуса."],on:["Конус чистий і сухий, болт — моментом з мануалу."],tools:"знімач шківа, утримувач"},
+{id:'driven_clutch',n:'Ведений шків',en:'Driven clutch',k:'ведомый шкив вариатор',grp:'pvt',deps:['belt'],out:[-2,0,-7],
+ g:[C(-0.8,4.4,-1.85,1.15,0.5,'z',20)],off:["Відкрути центральний болт, утримуючи шків.","Зніми шків з вала. Зверни увагу на шайби-проставки: їхня кількість важлива."],on:["Шайби-проставки — ті самі і в тій самій кількості."],tools:"головки, утримувач"},
+
+/* --- drive --- */
+wheel('wheel_FL','Колесо переднє ліве',6.2,-4.6),wheel('wheel_FR','Колесо переднє праве',6.2,4.6),
+wheel('wheel_RL','Колесо заднє ліве',-6.2,-4.6),wheel('wheel_RR','Колесо заднє праве',-6.2,4.6),
+{id:'cv_front',n:'Передні півосі (ШРУСи)',en:'Front CV axles',k:'шрус полуось граната пыльник',grp:'drive',deps:['wheel_FL','wheel_FR'],out:[3,0,0],
+ g:[T([6.2,3.1,-0.7],[6.2,3.1,-3.4],.2),T([6.2,3.1,0.7],[6.2,3.1,3.4],.2)],
+ off:["Зніми шплінт і гайку маточини.","Зніми гальмівний супорт і підв'яжи — не вішай на шланг!","Від'єднай нижню кульову опору, витягни піввісь з редуктора."],on:["Новий шплінт.","Перевір гальма перед виїздом."],tools:"головки, гайка маточини — велика головка, плоскогубці"},
+{id:'front_gearcase',n:'Передній редуктор (AWD)',en:'Front gearcase',k:'редуктор передний awd полный привод',grp:'drive',deps:['cv_front'],out:[4,2,0],
+ g:[B(6.2,3.1,0,1.4,1.2,1.4)],off:["Злий масло редуктора.","Від'єднай роз'єм котушки AWD.","Відкрути кріплення до рами, зніми редуктор з вала."],on:["Залий спеціальну рідину для редуктора за мануалом."],tools:"головки, таз"}
+];
+
+/* fixed (non-removable) frame, footwells, gearbox, crankcase, axles */
+const FIXED=[
+ T([-8,2.6,-1.5],[7.6,2.6,-1.5],.18),T([-8,2.6,1.5],[7.6,2.6,1.5],.18),
+ T([-7.8,7.4,-1.4],[-0.5,7.6,-1.4],.15),T([-7.8,7.4,1.4],[-0.5,7.6,1.4],.15),
+ T([-0.5,7.6,-1.4],[5.5,8.4,-1.0],.15),T([-0.5,7.6,1.4],[5.5,8.4,1.0],.15),
+ T([5.5,8.4,-1.0],[7.6,2.6,-1.5],.15),T([5.5,8.4,1.0],[7.6,2.6,1.5],.15),
+ T([-7.8,7.4,-1.4],[-8,2.6,-1.5],.15),T([-7.8,7.4,1.4],[-8,2.6,1.5],.15),
+ T([2.6,8.6,0],[3.2,11,0],.15),T([3.2,11,-3.8],[3.2,11,3.8],.13),
+ B(0.0,4.0,-4.35,5.6,0.25,2.4),B(0.0,4.0,4.35,5.6,0.25,2.4),
+ B(0.3,3.6,0,3.6,2.2,2.6),B(-2.7,3.6,-0.2,2.0,2.0,2.4),
+ T([-6.2,3.1,-3.5],[-6.2,3.1,3.5],.3),T([-3.7,3.3,0],[-6.2,3.1,0],.15),T([1.9,3.0,0],[5.5,3.1,0],.15)
+];
+
+/* symptom shortcuts */
+const SYM=[
+ {n:'Стартер не крутить',ids:['battery','starter'],t:'Почни з акумулятора і клем: зарядка, чисті й тугі клеми. Потім стартер і його товстий дріт.'},
+ {n:'Крутить, але не заводиться',ids:['spark_plug','fuel_pump','air_filter','throttle_body'],t:'Іскра (свічка), бензин (насос гуде 2–3 с при ключі?), повітря (фільтр).'},
+ {n:'Перегрівається',ids:['radiator'],t:'Рівень антифризу, бруд у сотах радіатора, чи вмикається вентилятор.'},
+ {n:'Буксує, пахне паленим',ids:['belt','pvt_cover','drive_clutch','driven_clutch'],t:'Найчастіше ремінь варіатора або вода під кожухом.'},
+ {n:'Стукіт у двигуні',ids:['cam_tensioner','camshaft','piston','crankshaft'],t:'Стукіт зверху — часто натягувач ланцюга ГРМ. Глухий знизу — серйозно, у сервіс.'},
+ {n:'Синій дим, їсть масло',ids:['piston_rings','valve_in','valve_ex'],t:'Кільця або маслознімні ковпачки клапанів.'}
+];
+/* That's a hint, not a diagnosis */
+
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const dependents={};P.forEach(p=>dependents[p.id]=[]);P.forEach(p=>p.deps.forEach(d=>dependents[d].push(p.id)));
+
+/* ---------- three.js scene ---------- */
+const cv=document.getElementById('cv'), view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.5,400);
+const controls=new THREE.OrbitControls(camera,cv);
+controls.enableDamping=false;controls.maxDistance=90;controls.minDistance=4;
+controls.target.set(0,5,0);camera.position.set(17,14,19);
+
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const M={
+ fill:new THREE.MeshBasicMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),
+ hidden:new THREE.MeshBasicMaterial({visible:false}),
+ hlFill:new THREE.MeshBasicMaterial({transparent:true,opacity:.3,depthTest:false,depthWrite:false}),
+ ink:new THREE.LineBasicMaterial(),
+ fixed:new THREE.LineBasicMaterial({transparent:true,opacity:.28}),
+ ghost:new THREE.LineDashedMaterial({dashSize:.22,gapSize:.18,transparent:true,opacity:.35}),
+ hl:new THREE.LineBasicMaterial({depthTest:false,transparent:true}),
+ block:new THREE.LineBasicMaterial(),
+ grid:new THREE.LineBasicMaterial({transparent:true,opacity:.12}),
+ off:new THREE.LineBasicMaterial({visible:false})
+};
+function applyTheme(){
+ const paper=new THREE.Color(css('--paper')),ink=new THREE.Color(css('--ink')),acc=new THREE.Color(css('--accent')),blk=new THREE.Color(css('--block'));
+ renderer.setClearColor(paper);M.fill.color.copy(paper);
+ M.ink.color.copy(ink);M.fixed.color.copy(ink);M.ghost.color.copy(ink);M.grid.color.copy(ink);
+ M.hl.color.copy(acc);M.hlFill.color.copy(acc);M.block.color.copy(blk);requestRender();
+}
+
+function primGeo(pr){
+ let g;
+ if(pr.t==='b'){g=new THREE.BoxGeometry(...pr.s);g.translate(...pr.p);return g;}
+ if(pr.t==='c'){g=new THREE.CylinderGeometry(pr.r,pr.r,pr.h,pr.seg);
+   if(pr.ax==='z')g.rotateX(Math.PI/2);if(pr.ax==='x')g.rotateZ(Math.PI/2);g.translate(...pr.p);return g;}
+ if(pr.t==='r'){g=new THREE.TorusGeometry(pr.R,pr.r,4,28);
+   if(pr.ax==='y')g.rotateX(Math.PI/2);if(pr.ax==='x')g.rotateY(Math.PI/2);g.translate(...pr.p);return g;}
+ if(pr.t==='t'){const a=new THREE.Vector3(...pr.a),b=new THREE.Vector3(...pr.b),d=b.clone().sub(a);
+   g=new THREE.CylinderGeometry(pr.r,pr.r,d.length(),pr.seg);
+   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()));
+   g.translate(...a.clone().add(b).multiplyScalar(.5).toArray());return g;}
+}
+function edgesOf(g,pr){
+ const th=pr.t==='r'?60:(pr.t==='t'?40:20);
+ const e=new THREE.EdgesGeometry(g,th);const l=new THREE.LineSegments(e,M.ink);l.computeLineDistances();return l;
+}
+// fixed reference
+FIXED.forEach(pr=>{const g=primGeo(pr);const m=new THREE.Mesh(g,M.fill);scene.add(m);const l=edgesOf(g,pr);l.material=M.fixed;scene.add(l);});
+// ground grid
+(function(){const pts=[];for(let i=-12;i<=12;i+=2){pts.push(-12,0,i,12,0,i,i,0,-12,i,0,12);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));scene.add(new THREE.LineSegments(g,M.grid));})();
+
+const pickables=[];
+P.forEach(p=>{
+ const grp=new THREE.Group();p.obj=grp;p.meshes=[];p.lines=[];
+ p.g.forEach(pr=>{const g=primGeo(pr);const m=new THREE.Mesh(g,M.fill);m.userData.id=p.id;grp.add(m);p.meshes.push(m);pickables.push(m);
+   const l=edgesOf(g,pr);grp.add(l);p.lines.push(l);});
+ const box=new THREE.Box3().setFromObject(grp);p.center=box.getCenter(new THREE.Vector3());
+ p.cur=new THREE.Vector3();p.from=new THREE.Vector3();p.to=new THREE.Vector3();
+ scene.add(grp);
+});
+
+/* ---------- state ---------- */
+const removed=new Set();let stack=[];let sel=null;let symSel=null;let hideGhost=false;
+const isOff=id=>removed.has(id);
+function offsetOf(p,v){v=v||new THREE.Vector3();v.set(0,0,0);
+ if(isOff(p.id))v.add(new THREE.Vector3(...p.out));
+ if(p.carry&&isOff(p.carry))v.add(offsetOf(byId[p.carry]));return v;}
+function routeOff(id){const out=[],seen=new Set();(function dfs(x){if(seen.has(x)||isOff(x))return;seen.add(x);byId[x].deps.forEach(dfs);out.push(x);})(id);return out;}
+function routeOn(id){const out=[],seen=new Set();(function dfs(x){if(seen.has(x)||!isOff(x))return;seen.add(x);dependents[x].forEach(dfs);out.push(x);})(id);return out;}
+const canOff=id=>byId[id].deps.every(isOff);
+const canOn=id=>dependents[id].every(d=>!isOff(d));
+
+/* ---------- render on demand ---------- */
+let pending=false,anim=null;
+function requestRender(){if(!pending){pending=true;requestAnimationFrame(frame);}}
+function frame(t){pending=false;
+ if(anim){const k=Math.min(1,(t-anim.t0)/anim.dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+   P.forEach(p=>{p.cur.lerpVectors(p.from,p.to,e);p.obj.position.copy(p.cur);});
+   if(anim.camFrom){const nt=new THREE.Vector3().lerpVectors(anim.camFrom,anim.camTo,e);camera.position.add(nt.clone().sub(controls.target));controls.target.copy(nt);controls.update();}
+   if(k<1)requestRender();else{const cb=anim.cb;anim=null;cb&&cb();}}
+ renderer.render(scene,camera);placeTag();}
+function animate(dur,cb,focus){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ P.forEach(p=>{p.from.copy(p.cur);offsetOf(p,p.to);});
+ anim={t0:performance.now(),dur:reduce?1:dur,cb,camFrom:focus?controls.target.clone():null,camTo:focus||null};requestRender();
+}
+controls.addEventListener('change',requestRender);
+function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();requestRender();}
+new ResizeObserver(resize).observe(view);
+
+/* ---------- styling of parts ---------- */
+function paint(){
+ const blockers=new Set(sel&&!isOff(sel)?routeOff(sel).filter(x=>x!==sel):[]);
+ const hot=new Set(symSel!==null?SYM[symSel].ids:[]);if(sel)hot.add(sel);
+ P.forEach(p=>{const off=isOff(p.id),h=hot.has(p.id),b=blockers.has(p.id);
+   p.meshes.forEach(m=>{m.material=off?M.hidden:(h?M.hlFill:M.fill);m.renderOrder=h?5:0;});
+   p.lines.forEach(l=>{l.material=h?M.hl:off?(hideGhost?M.off:M.ghost):b?M.block:M.ink;l.renderOrder=h?6:0;});
+ });requestRender();}
+
+/* ---------- label ---------- */
+const tag=document.getElementById('tag');const tmp=new THREE.Vector3();
+function placeTag(){if(!sel){tag.hidden=true;return;}const p=byId[sel];
+ tmp.copy(p.center).add(p.cur).project(camera);
+ if(tmp.z>1){tag.hidden=true;return;}const r=view.getBoundingClientRect();
+ tag.hidden=false;tag.textContent=p.n;tag.style.left=((tmp.x+1)/2*r.width)+'px';tag.style.top=((1-tmp.y)/2*r.height)+'px';}
+
+/* ---------- actions ---------- */
+let busy=false;
+function doOff(ids,cb){if(!ids.length){cb&&cb();return;}busy=true;const id=ids[0];removed.add(id);stack.push(id);paint();
+ animate(ids.length>1?320:450,()=>{if(ids.length>1)doOff(ids.slice(1),cb);else{busy=false;ui();cb&&cb();}});ui();}
+function doOn(ids,cb){if(!ids.length){cb&&cb();return;}busy=true;const id=ids[0];removed.delete(id);stack=stack.filter(x=>x!==id);paint();
+ animate(ids.length>1?320:450,()=>{if(ids.length>1)doOn(ids.slice(1),cb);else{busy=false;ui();cb&&cb();}});ui();}
+function select(id,focus){sel=id;paint();ui();
+ if(id&&focus){const p=byId[id];animate(500,null,p.center.clone().add(offsetOf(p)));}
+ if(id&&innerWidth<=820&&focus!=='quiet'){/* keep panel readable on phones */}
+}
+
+/* ---------- panel UI ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function li(a){return '<ol>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';}
+function ui(){
+ const d=$('#detail');
+ if(!sel){d.innerHTML='<h2>Деталь</h2><p class="empty">Тапни деталь на моделі, напиши її назву в пошуку або вибери проблему вище. Покажу, що треба зняти перед нею, як її зняти і як поставити назад.</p>';}
+ else{const p=byId[sel],off=isOff(p.id),route=off?[]:routeOff(p.id),before=route.slice(0,-1),onR=off?routeOn(p.id):[];
+  const st=off?'<span class="pill off">знята</span>':before.length?'<span class="pill blk">спочатку зняти: '+before.length+'</span>':'<span class="pill on">можна знімати</span>';
+  let h='<div class="card"><h3>'+esc(p.n)+'</h3><div class="en">'+esc(p.en)+' · '+esc(GROUPS[p.grp])+'</div>'+st;
+  h+='<div class="acts">';
+  if(!off){h+= before.length?'<button class="btn primary" data-a="route">Зняти все по дорозі ('+route.length+')</button><button class="btn" data-a="one" disabled>Зняти</button>':'<button class="btn primary" data-a="one">Зняти</button>';}
+  else{h+= onR.length>1?'<button class="btn primary" data-a="onroute">Поставити все назад ('+onR.length+')</button><button class="btn" data-a="on" disabled>Поставити</button>':'<button class="btn primary" data-a="on">Поставити</button>';}
+  h+='</div>';
+  if(before.length){h+='<div class="route"><b>Щоб дістатися, по черзі зніми:</b><ol>'+before.map(x=>'<li><button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button></li>').join('')+'</ol></div>';}
+  if(off&&onR.length>1){h+='<div class="route"><b>Перед нею треба поставити:</b><ol>'+onR.slice(0,-1).map(x=>'<li><button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button></li>').join('')+'</ol></div>';}
+  h+='<div class="steps">';
+  if(p.warn)h+='<div class="warn">'+esc(p.warn)+'</div>';
+  h+= off? '<h4>Як поставити</h4>'+li(p.on)+'<h4>Як знімали</h4>'+li(p.off) : '<h4>Як зняти</h4>'+li(p.off)+'<h4>Як поставити назад</h4>'+li(p.on);
+  h+='<h4>Інструмент</h4><p>'+esc(p.tools)+'</p>';if(p.note)h+='<p class="empty">'+esc(p.note)+'</p>';
+  h+='</div>';
+  const q=encodeURIComponent('Polaris Sportsman 500 EFI '+p.en);
+  h+='<div class="ext"><a href="https://www.youtube.com/results?search_query='+q+'+removal" target="_blank" rel="noopener">Відео на YouTube ↗</a><a href="https://www.google.com/search?tbm=isch&q='+q+'" target="_blank" rel="noopener">Фото деталі ↗</a><a href="https://www.google.com/search?q='+q+'+parts+diagram" target="_blank" rel="noopener">Каталог запчастин ↗</a></div>';
+  h+='</div>';d.innerHTML='<h2>Деталь</h2>'+h;}
+ // stack
+ const s=$('#stack');
+ s.innerHTML=stack.length?'<ol reversed>'+stack.slice().reverse().map(x=>'<li><button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button></li>').join('')+'</ol>':'<p class="empty">Поки нічого не знято. Знята деталь з\'явиться тут. Ставиш назад з верху списку — так все збирається у правильному порядку.</p>';
+ document.querySelectorAll('[data-a]').forEach(b=>b.disabled=b.disabled||busy);
+}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-s]');if(s){select(s.dataset.s,true);return;}
+ const a=e.target.closest('[data-a]');if(!a||busy||!sel)return;
+ const t=a.dataset.a;
+ if(t==='one'&&canOff(sel))doOff([sel]);
+ if(t==='route')doOff(routeOff(sel));
+ if(t==='on'&&canOn(sel))doOn([sel]);
+ if(t==='onroute')doOn(routeOn(sel));
+});
+
+// tree
+(function(){let h='';Object.entries(GROUPS).forEach(([g,n])=>{const ps=P.filter(p=>p.grp===g);
+ h+='<details'+(g==='eng'?' open':'')+'><summary>'+esc(n)+' · '+ps.length+'</summary><ul class="plist">'+ps.map(p=>'<li><button data-s="'+p.id+'"><span>'+esc(p.n)+'</span><small>'+esc(p.en)+'</small></button></li>').join('')+'</ul></details>';});
+ $('#tree').innerHTML=h;})();
+
+// symptoms
+$('#chips').innerHTML=SYM.map((s,i)=>'<button class="chip" data-sym="'+i+'" aria-pressed="false">'+esc(s.n)+'</button>').join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-sym]');if(!b)return;const i=+b.dataset.sym;
+ symSel=symSel===i?null:i;document.querySelectorAll('[data-sym]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.sym===symSel)));
+ const n=$('#symNote');if(symSel===null){n.hidden=true;paint();return;}
+ const S=SYM[symSel];n.hidden=false;n.innerHTML=esc(S.t)+' Підсвічено: '+S.ids.map(x=>'<button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button>').join(', ')+'. Це підказка, а не діагноз.';
+ select(S.ids[0],true);});
+
+/* ---------- search ---------- */
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[ʼ'’`]/g,'');
+P.forEach(p=>p.hay=norm([p.n,p.en,p.k,GROUPS[p.grp]].join(' ')));
+const q=$('#q'),res=$('#results');let hits=[],hi=0;
+function search(){const v=norm(q.value.trim());if(!v){res.hidden=true;hits=[];return;}
+ const words=v.split(/\s+/);
+ hits=P.filter(p=>words.every(w=>p.hay.includes(w)||p.hay.split(/\s+/).some(t=>w.length>3&&t.startsWith(w.slice(0,-1)))));
+ hi=0;res.hidden=false;
+ res.innerHTML=hits.length?hits.slice(0,10).map((p,i)=>'<li><button data-hit="'+p.id+'" class="'+(i===0?'on':'')+'"><span>'+esc(p.n)+'</span><small>'+esc(p.en)+'</small></button></li>').join(''):'<li style="padding:8px 12px" class="empty">Нема такої деталі в схемі. Спробуй інше слово.</li>';}
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&hits.length){pick(hits[hi].id);}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+Math.min(hits.length,10))%Math.min(hits.length,10)||0;
+   res.querySelectorAll('[data-hit]').forEach((b,i)=>b.classList.toggle('on',i===hi));}
+ if(e.key==='Escape'){res.hidden=true;}});
+res.addEventListener('click',e=>{const b=e.target.closest('[data-hit]');if(b)pick(b.dataset.hit);});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))res.hidden=true;});
+function pick(id){res.hidden=true;q.blur();select(id,true);}
+
+/* ---------- picking in 3D ---------- */
+const ray=new THREE.Raycaster();let down=null;
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+cv.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(moved>6)return;
+ const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
+ const hit=ray.intersectObjects(pickables,false).find(h=>!isOff(h.object.userData.id)||!hideGhost);
+ // prefer installed parts over ghosts
+ const all=ray.intersectObjects(pickables,false);const inst=all.find(h=>!isOff(h.object.userData.id));
+ const h=inst||hit;select(h?h.object.userData.id:null,false);});
+
+/* ---------- toolbar ---------- */
+const VIEWS={iso:[17,14,19],front:[26,7,0.01],left:[0,7,-26],right:[0,7,26],top:[0.01,32,0]};
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{const v=VIEWS[b.dataset.view];
+ const from=camera.position.clone(),to=new THREE.Vector3(...v).add(controls.target);const t0=performance.now();
+ (function step(t){const k=Math.min(1,(t-t0)/450);camera.position.lerpVectors(from,to,k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);controls.update();requestRender();if(k<1)requestAnimationFrame(step);})(t0);}));
+$('#hideGhost').addEventListener('click',e=>{hideGhost=!hideGhost;e.currentTarget.setAttribute('aria-pressed',String(hideGhost));paint();});
+$('#allOff').addEventListener('click',()=>{if(busy)return;const order=[];const seen=new Set();
+ P.forEach(p=>routeOff(p.id).forEach(x=>{if(!seen.has(x)){seen.add(x);order.push(x);}}));
+ order.forEach(x=>{removed.add(x);stack.push(x);});paint();animate(700,()=>ui());ui();});
+$('#allOn').addEventListener('click',()=>{if(busy)return;removed.clear();stack=[];paint();animate(700,()=>ui());ui();});
+
+/* ---------- theme ---------- */
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+applyTheme();paint();ui();resize();
+})();
+</script>
