@@ -284,13 +284,18 @@ const TX={
    g.fillStyle='#0f1011';g.fillText('POLARIS',w/2+3,h/2+4);g.fillStyle='#4a4d50';g.fillText('POLARIS',w/2,h/2);}),
  grille:canvasTex(128,64,(g,w,h)=>{g.fillStyle='#0c0d0e';g.fillRect(0,0,w,h);g.fillStyle='#2b2e31';for(let y=0;y<h;y+=8)for(let x=(y/8%2)*5;x<w;x+=10){g.beginPath();g.moveTo(x,y+4);g.lineTo(x+4,y);g.lineTo(x+8,y+4);g.lineTo(x+4,y+8);g.closePath();g.fill();}},[3,2]),
  seatLogo:canvasTex(512,110,(g,w,h)=>{g.font='900 80px "Arial Black",Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#d9d9d6';g.fillText('POLARIS',w/2,h/2);}),
+ sidewall:canvasTex(2048,128,(g,w,h)=>{g.fillStyle='#161616';g.fillRect(0,0,w,h);g.font='bold 54px "Arial Black",Arial,sans-serif';g.textBaseline='middle';
+   g.fillStyle='#2a2a2a';for(let k=0;k<2;k++){g.fillText('CARLISLE',40+k*1024,64);g.font='bold 30px Arial,sans-serif';g.fillText('AT 25x8-12  ·  ALL TERRAIN',420+k*1024,64);g.font='bold 54px "Arial Black",Arial,sans-serif';}}),
+ stamp:canvasTex(256,256,(g,w)=>{g.fillStyle='#9ea3a6';g.fillRect(0,0,w,w);const r=g.createRadialGradient(128,128,20,128,128,128);r.addColorStop(0,'rgba(255,255,255,.12)');r.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=r;g.fillRect(0,0,w,w);
+   g.font='900 52px "Arial Black",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#6c7174';g.fillText('POLARIS',130,132);g.fillStyle='#c4c8ca';g.fillText('POLARIS',127,128);
+   g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=3;g.beginPath();g.arc(128,128,112,0,7);g.stroke();}),
  shadow:(()=>{const t=canvasTex(256,256,(g,w)=>{const r=g.createRadialGradient(128,128,10,128,128,128);r.addColorStop(0,'rgba(0,0,0,.55)');r.addColorStop(.6,'rgba(0,0,0,.25)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,w);});t.encoding=THREE.LinearEncoding;return t;})()
 };
 
 /* ================= materials ================= */
 const S=(c,r,m,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m,side:THREE.DoubleSide},o||{}));
 const MT={
- green:new THREE.MeshPhysicalMaterial({color:'#55633a',roughness:.38,metalness:.12,clearcoat:.8,clearcoatRoughness:.22,side:THREE.DoubleSide}),
+ green:new THREE.MeshPhysicalMaterial({color:'#46522d',roughness:.42,metalness:.1,clearcoat:.6,clearcoatRoughness:.22,side:THREE.DoubleSide}),
  amber:S('#f08a18',.3,0,{emissive:'#6a3300'}),logo:S('#ffffff',.6,0,{map:TX.logo}),seatLogo:new THREE.MeshStandardMaterial({map:TX.seatLogo,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}),grille:S('#ffffff',.7,.2,{map:TX.grille}), plastic:S('#1e2021',.72,0), seat:S('#1b1c1d',.42,0), frame:S('#141516',.38,.35),
  tire:S('#1a1a1a',.92,0), rim:S('#26282a',.45,.5), steel:S('#b9bdc0',.28,1), chrome:S('#dfe2e4',.12,1),
  alu:S('#a3a8aa',.38,.85), cast:S('#6f7477',.55,.7), dark:S('#3b3f41',.5,.6), rubber:S('#121212',.85,0),
@@ -300,6 +305,9 @@ const MT={
  core:S('#ffffff',.6,.4,{map:TX.radiator}), floor:S('#ffffff',.85,0,{map:TX.floor}), batt:S('#ffffff',.55,0,{map:TX.battery}),
  filter:S('#ffffff',.9,0,{map:TX.filter}), face:new THREE.MeshStandardMaterial({map:TX.speedo,roughness:.2}),
  boltHot:S('#ffcf3a',.25,.8,{emissive:'#a86f00'}),
+ machined:S('#c9cdd0',.22,1),wheelDark:S('#2c2f31',.45,.6),
+ sidewallM:new THREE.MeshStandardMaterial({map:TX.sidewall,roughness:.9}),stampM:S('#ffffff',.35,.8,{map:TX.stamp}),
+ cable:S('#9aa0a3',.35,.9),hook:S('#d0d3d5',.25,1),
  decal:new THREE.MeshStandardMaterial({map:TX.decal,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2})
 };
 const OV={
@@ -314,7 +322,7 @@ const OV={
 
 /* ================= geometry helpers ================= */
 let G=null,TAG=null;
-function put(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);m.userData.orig=mat;if(TAG)m.userData.anim=TAG;G.add(m);return m;}
+function put(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);m.userData.orig=mat;m.castShadow=m.receiveShadow=true;if(TAG)m.userData.anim=TAG;G.add(m);return m;}
 function ori(g,ax){if(ax==='z')g.rotateX(Math.PI/2);else if(ax==='x')g.rotateZ(-Math.PI/2);return g;}
 function rbox(w,h,d,mat,pos,r=.12,rot){r=Math.max(.004,Math.min(r,w/2-.002,h/2-.002,d/2-.002));return put(new THREE.RoundedBoxGeometry(w,h,d,3,r),mat,pos,rot);}
 function cyl(r,h,mat,pos,ax='y',seg=24,rTop,rot,open){const m=put(ori(new THREE.CylinderGeometry(rTop??r,r,h,seg,1,!!open),ax),mat,pos,rot);m.userData.ax=ax;return m;}
@@ -332,10 +340,11 @@ function spring(a,b,R,turns,wire,mat){const A=V3(...a),B=V3(...b),d=B.clone().su
  const pts=[];const n=turns*14;for(let i=0;i<=n;i++){const t=i/n,an=t*turns*Math.PI*2;pts.push(V3(Math.cos(an)*R,t*L,Math.sin(an)*R).applyQuaternion(q).add(A).toArray());}
  return tube(pts,wire,mat,false,6);}
 function plane(w,h,mat,pos,rot){return put(new THREE.PlaneGeometry(w,h),mat,pos,rot);}
-function lugs(cx,cy,cz,R,W){const geo=new THREE.RoundedBoxGeometry(.58,.34,W*.42,2,.09),n=30,m=new THREE.InstancedMesh(geo,MT.tire,n*2);const o=new THREE.Object3D();let k=0;
- for(let row=0;row<2;row++)for(let i=0;i<n;i++){const a=(i+row*.5)/n*Math.PI*2;o.position.set(cx+Math.cos(a)*(R+.08),cy+Math.sin(a)*(R+.08),cz+(row?1:-1)*W*.22);
-   o.rotation.set(0,0,0);o.rotateZ(a-Math.PI/2);o.rotateY(row?.38:-.38);o.updateMatrix();m.setMatrixAt(k++,o.matrix);}
- m.userData.orig=MT.tire;m.userData.lug=true;G.add(m);return m;}
+function lugs(cx,cy,cz,R,W){const n=24,geo=new THREE.BoxGeometry(.5,.3,W*.34),sh=new THREE.BoxGeometry(.62,.32,W*.16),m=new THREE.InstancedMesh(geo,MT.tire,n*2),m2=new THREE.InstancedMesh(sh,MT.tire,n*2);const o=new THREE.Object3D();let k=0,k2=0;
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2;for(const side of [-1,1]){const aa=a+(side>0?Math.PI/n:0);
+   o.position.set(cx+Math.cos(aa)*(R+.06),cy+Math.sin(aa)*(R+.06),cz+side*W*.17);o.rotation.set(0,0,0);o.rotateZ(aa-Math.PI/2);o.rotateY(side*.55);o.updateMatrix();m.setMatrixAt(k++,o.matrix);
+   o.position.set(cx+Math.cos(aa+.06)*(R-.08),cy+Math.sin(aa+.06)*(R-.08),cz+side*W*.47);o.rotation.set(0,0,0);o.rotateZ(aa+.06-Math.PI/2);o.rotateX(side*.35);o.updateMatrix();m2.setMatrixAt(k2++,o.matrix);}}
+ [m,m2].forEach(x=>{x.userData.orig=MT.tire;x.userData.lug=true;x.castShadow=true;G.add(x);});return m;}
 
 /* ---- composite builders ---- */
 function fenderPts(cx,sign){const cy=3.17;
@@ -347,16 +356,26 @@ function sweptFender(cx,sign,z,W,mat){
  const raw=[[-h,.17],[h-.2,.17],[h-.02,.06],[h,-.1],[h-.01,-.75],[h-.16,-.78],[h-.17,-.05],[-h+.12,-.02],[-h+.1,-.28],[-h,-.3]];
  const sh=new THREE.Shape(raw.map(([a,b])=>new THREE.Vector2(a*o,b)));
  const g=new THREE.ExtrudeGeometry(sh,{steps:70,bevelEnabled:false,extrudePath:path});g.translate(0,0,z);g.computeVertexNormals();return put(g,mat);}
-function wheelBuild(x,z,W){const out=Math.sign(z),y=3.17,R=3.17;
- lathe([[1.5,-W/2*.86],[2.1,-W/2],[2.85,-W/2],[3.05,-W/2*.88],[3.14,-W/2*.55],[3.14,W/2*.55],[3.05,W/2*.88],[2.85,W/2],[2.1,W/2],[1.5,W/2*.86]],MT.tire,[x,y,z],'z',48);
+function wheelBuild(x,z,W){const out=Math.sign(z),y=3.17,R=3.12;
+ lathe([[1.55,-W/2*.86],[2.15,-W/2],[2.8,-W/2*.98],[3.02,-W/2*.86],[3.1,-W/2*.6],[3.12,0],[3.1,W/2*.6],[3.02,W/2*.86],[2.8,W/2*.98],[2.15,W/2],[1.55,W/2*.86]],MT.tire,[x,y,z],'z',64);
+ const sw=put(new THREE.RingGeometry(2.2,2.75,96,1),MT.sidewallM,[x,y,z+out*(W/2+.012)]);if(out<0)sw.rotation.y=Math.PI;
  lugs(x,y,z,R,W);
- cyl(1.52,W*.86,MT.rim,[x,y,z],'z',36,undefined,undefined,true);
- const dish=lathe([[.001,.18],[.5,.18],[.72,.02],[1.2,-.04],[1.53,-.12]],MT.rim,[x,y,z+out*W*.12],'z',36);dish.scale.z=out;
- cyl(.5,.3,MT.chrome,[x,y,z+out*(W*.12+.24)],'z',24);cyl(.3,.2,MT.steel,[x,y,z+out*(W*.12+.45)],'z',16);
- for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;cyl(.09,.2,MT.chrome,[x+Math.cos(a)*.75,y+Math.sin(a)*.75,z+out*(W*.12+.22)],'z',6);}
+ cyl(1.55,W*.86,MT.wheelDark,[x,y,z],'z',48,undefined,undefined,true);
+ const lip=lathe([[1.62,-.06],[1.66,0],[1.66,.1],[1.5,.14],[1.42,.08]],MT.machined,[x,y,z+out*(W*.43)],'z',64);lip.scale.z=out;
+ const face=out*(W*.22);
+ lathe([[.001,.0],[1.45,0],[1.45,-.08],[.001,-.08]],MT.wheelDark,[x,y,z+face],'z',48);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.26;const pts=[[.55*Math.cos(a-.22),.55*Math.sin(a-.22)],[1.45*Math.cos(a-.11),1.45*Math.sin(a-.11)],[1.45*Math.cos(a+.11),1.45*Math.sin(a+.11)],[.55*Math.cos(a+.22),.55*Math.sin(a+.22)]].map(([u,v])=>[x+u,y+v]);
+   ext(pts,.22,MT.machined,z+face+out*.11,.04);}
+ cyl(.62,.34,MT.machined,[x,y,z+face+out*.2],'z',32);cyl(.32,.3,MT.wheelDark,[x,y,z+face+out*.4],'z',6);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;cyl(.09,.22,MT.chrome,[x+Math.cos(a)*.47,y+Math.sin(a)*.47,z+face+out*.42],'z',6);}
 }
 function sheave(cx,cy,z,R){cyl(.35,.4,MT.alu,[cx,cy,z+.22],'z',36,R);cyl(R,.4,MT.alu,[cx,cy,z-.22],'z',36,.35);cyl(.3,1.3,MT.steel,[cx,cy,z],'z',16);}
 function boot(pos,ax='z',s=1){const p=[[.14,-.36],[.34,-.3],[.27,-.2],[.37,-.1],[.29,0],[.37,.1],[.29,.2],[.33,.3],[.14,.36]].map(([r,y])=>[r*s,y*s]);return lathe(p,MT.rubber,pos,ax,24);}
+function plate(x0,x1,z0,z1,y,th,mat,holes){const sh=new THREE.Shape(),r=.45;
+ sh.moveTo(x0+r,-z0);sh.lineTo(x1-r,-z0);sh.quadraticCurveTo(x1,-z0,x1,-z0-r);sh.lineTo(x1,-z1+r);sh.quadraticCurveTo(x1,-z1,x1-r,-z1);sh.lineTo(x0+r,-z1);sh.quadraticCurveTo(x0,-z1,x0,-z1+r);sh.lineTo(x0,-z0-r);sh.quadraticCurveTo(x0,-z0,x0+r,-z0);
+ (holes||[]).forEach(([a,b,c,d])=>{const h=new THREE.Path();h.moveTo(a,-c);h.lineTo(a,-d);h.lineTo(b,-d);h.lineTo(b,-c);h.closePath();sh.holes.push(h);});
+ const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2});g.rotateX(-Math.PI/2);g.translate(0,y,0);return put(g,mat);}
+function slots(x0,x1,z0,z1,nx,nz,gap){const o=[],w=(x1-x0-gap*(nx+1))/nx,d=(z1-z0-gap*(nz+1))/nz;for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const a=x0+gap+i*(w+gap),c=z0+gap+k*(d+gap);o.push([a,a+w,c,c+d]);}return o;}
 function rrLoop(x0,x1,z0,z1,y,r){const o=[];[[x1-r,z1-r,0],[x0+r,z1-r,90],[x0+r,z0+r,180],[x1-r,z0+r,270]].forEach(([cx,cz,a])=>{for(let i=0;i<=4;i++){const t=(a+i*22.5)*Math.PI/180;o.push([cx+Math.cos(t)*r,y,cz+Math.sin(t)*r]);}});return o;}
 function lobe(cx,cy,z,rot){const pts=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2;const r=.28+.18*Math.pow(Math.max(0,Math.cos(a)),3);pts.push([cx+Math.cos(a+rot)*r,cy+Math.sin(a+rot)*r]);}ext(pts,.26,MT.steel,z,.02);}
 function gear(cx,cy,z,R,teeth,depth,mat){const pts=[];for(let i=0;i<teeth*2;i++){const a=i/(teeth*2)*Math.PI*2;const r=i%2?R:R*.88;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}ext(pts,depth,mat,z,.01,[circle(cx,cy,R*.3,16)]);}
@@ -376,15 +395,17 @@ const P=[
  off:["Знайди важіль-фіксатор під заднім краєм сидіння.","Потягни важіль вгору і підніми задню частину сидіння.","Потягни сидіння назад — передні гачки вийдуть з-під фіксаторів."],
  on:["Заведи передні гачки під фіксатори спереду.","Натисни на задню частину до клацання. Смикни — не має зніматися."],tools:["без інструменту"]},
 {id:'front_rack',bolts:[[5.6,9.28,-2.6],[5.6,9.28,2.6],[9.1,9.28,-2.6],[9.1,9.28,2.6]],n:'Передній багажник',en:'Front rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
- what:"Металева решітка спереду, щоб возити речі.",
- b:()=>{rbox(4.4,1.0,6.4,MT.plastic,[7.4,8.75,0],.3);put(new THREE.PlaneGeometry(2.8,.6),MT.logo,[9.63,8.72,0],[0,Math.PI/2,0]);
-   [-2.6,-1.3,0,1.3,2.6].forEach(z=>rbox(4.0,.16,.34,MT.plastic,[7.4,9.32,z],.07));tube(rrLoop(5.3,9.5,-3.1,3.1,9.42,.4),.1,MT.plastic,true);
-   [-2.9,2.9].forEach(z=>rbox(.5,.3,.3,MT.dark,[9.45,9.35,z],.08));},
+ what:"Литий пластиковий багажник з решіткою спереду, щоб возити речі. Під ним — чорна передня панель.",
+ b:()=>{rbox(4.4,1.0,6.4,MT.plastic,[7.4,8.6,0],.3);put(new THREE.PlaneGeometry(2.8,.6),MT.logo,[9.63,8.62,0],[0,Math.PI/2,0]);
+   plate(5.2,9.6,-3.25,3.25,9.1,.22,MT.plastic,slots(5.2,9.6,-3.25,3.25,4,6,.28));
+   [-3.25,3.25].forEach(z=>rbox(4.4,.32,.32,MT.plastic,[7.4,9.45,z],.12));rbox(.32,.32,6.5,MT.plastic,[9.55,9.45,0],.12);rbox(.32,.32,6.5,MT.plastic,[5.25,9.45,0],.12);
+   [-2.9,2.9].forEach(z=>rbox(.5,.3,.3,MT.dark,[9.45,9.7,z],.08));},
  off:["Відкрути болти кріплення багажника до рами (зазвичай 4 шт.).","Зніми багажник вгору."],on:["Постав на місце, закрути болти руками, потім дотягни хрест-навхрест."],tools:["головка 13 мм (перевір)","тріскачка"]},
 {id:'rear_rack',bolts:[[-6.8,8.48,-2.6],[-6.8,8.48,2.6],[-9.8,8.48,-2.6],[-9.8,8.48,2.6]],n:'Задній багажник',en:'Rear rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
- what:"Металева решітка ззаду, щоб возити речі.",
- b:()=>{rbox(4.2,.45,6.5,MT.plastic,[-8.3,8.2,0],.18);[-7.0,-8.0,-9.0].forEach(x=>rbox(.3,.16,6.0,MT.plastic,[x,8.5,0],.06));
-   tube(rrLoop(-10.35,-6.25,-3.2,3.2,8.55,.4),.1,MT.plastic,true);[-1,1].forEach(z=>rbox(.1,.28,.7,MT.red,[-10.42,8.15,z*2.6],.05));
+ what:"Литий пластиковий багажник ззаду з ручкою.",
+ b:()=>{rbox(4.2,.45,6.5,MT.plastic,[-8.3,8.05,0],.18);plate(-10.35,-6.25,-3.25,3.25,8.25,.22,MT.plastic,slots(-10.35,-6.25,-3.25,3.25,4,6,.28));
+   [-3.25,3.25].forEach(z=>rbox(4.1,.32,.32,MT.plastic,[-8.3,8.6,z],.12));rbox(.32,.32,6.5,MT.plastic,[-10.3,8.6,0],.12);
+   tube([[-6.6,8.6,-1.3],[-6.4,9.3,-1.1],[-6.4,9.4,1.1],[-6.6,8.6,1.3]],.13,MT.plastic);[-1,1].forEach(z=>rbox(.1,.28,.7,MT.red,[-10.42,8.15,z*2.6],.05));
    put(new THREE.PlaneGeometry(2.2,.48),MT.logo,[-8.3,8.2,3.27]);put(new THREE.PlaneGeometry(2.2,.48),MT.logo,[-8.3,8.2,-3.27],[0,Math.PI,0]);},
  off:["Відкрути болти кріплення багажника до рами.","Зніми багажник вгору."],on:["Болти руками, потім дотягни хрест-навхрест."],tools:["головка 13 мм (перевір)","тріскачка"]},
 {id:'pod',bolts:[[3.0,9.88,-.8],[3.0,9.88,.8]],n:'Кожух керма з приладами',en:'Handlebar pod / instrument cluster',k:'спідометр приборка панель фара руль кермо замок',grp:'body',deps:[],out:[0,3,0],
@@ -413,7 +434,7 @@ const P=[
      rbox(.12,.2,.5,MT.amber,[10.22,6.2,s*2.25],.05);
      tube([[9.9,8.3,s*1.45],[10.45,7.6,s*1.45],[10.55,6.2,s*1.45],[10.3,5.2,s*1.35],[9.6,4.9,s*1.25]],.12,MT.plastic);});
    rbox(.8,1.7,2.6,MT.plastic,[9.95,6.8,0],.22);put(new THREE.PlaneGeometry(2.25,1.3),MT.grille,[10.36,6.85,0],[0,Math.PI/2,0]);
-   rbox(.7,.8,5.0,MT.plastic,[9.85,5.75,0],.3);rod([10.32,5.25,-1.35],[10.32,5.25,1.35],.1,MT.plastic);
+   rbox(.7,.8,5.0,MT.plastic,[9.85,5.75,0],.3);cyl(.32,1.3,MT.dark,[10.0,4.75,0],'z',24);rbox(.5,.55,.35,MT.plastic,[10.0,4.75,.85],.08);cyl(.18,.9,MT.cable,[10.0,4.75,0],'z',16);tube([[10.25,4.7,0],[10.55,4.5,0],[10.6,4.25,0]],.035,MT.cable);torus(.13,.035,MT.hook,[10.62,4.08,0],'x');rod([10.32,5.25,-1.35],[10.32,5.25,1.35],.1,MT.plastic);
    plane(2.5,.98,MT.decal,[2.9,8.25,3.08]);plane(2.5,.98,MT.decal,[2.9,8.25,-3.08],[0,Math.PI,0]);},
  off:["Відкрути кришку бензобака (після того одразу закрути її назад, щоб не потрапило сміття).","Відкрути всі гвинти і пістони по краях крил, біля підніжок і спереду.","Від'єднай роз'єми фар — сфотографуй, куди що йде.","Підніми пластик і обережно проведи над кермом."],
  on:["Опусти пластик, підключи фари.","Закрути гвинти і пістони, поверни кришку бака.","Перевір, що світять фари."],tools:["викрутки","торкси","головки 8–13 мм"]},
@@ -443,7 +464,7 @@ const P=[
  off:["Акумулятор відключений!","Відкрути гайку товстого дроту на стартері.","Відкрути 2 болти кріплення і витягни стартер."],on:["Стартер на місце, 2 болти, потім товстий дріт.","Підключи акумулятор."],tools:["головки 10–12 мм"]},
 {id:'stator_cover',n:'Кришка генератора',en:'Stator / magneto cover',k:'крышка генератора магнето',grp:'elec',deps:['side_R'],out:[0,0,5],
  what:"Кругла кришка з правого боку двигуна. Під нею генератор.",
- b:()=>{lathe([[.001,.42],[.55,.42],[.95,.34],[1.15,.15],[1.2,0],[1.2,-.02]],MT.alu,[-.3,3.7,1.28],'z',48);
+ b:()=>{lathe([[.001,.42],[.55,.42],[.95,.34],[1.15,.15],[1.2,0],[1.2,-.02]],MT.alu,[-.3,3.7,1.28],'z',48);put(new THREE.CircleGeometry(.8,48),MT.stampM,[-.3,3.7,1.71]);
    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;cyl(.07,.12,MT.steel,[-.3+Math.cos(a)*1.08,3.7+Math.sin(a)*1.08,1.36],'z',6);}},
  off:["Підстав таз — може витекти трохи масла.","Відкрути болти по колу і зніми кришку (магніт тягне — це нормально)."],on:["Нова прокладка, болти хрест-навхрест.","Перевір рівень масла."],tools:["головка 8–10 мм","таз"]},
 {id:'stator',n:'Генератор (статор)',en:'Stator',k:'генератор зарядка катушки статор',grp:'elec',deps:['stator_cover'],carry:'stator_cover',out:[0,0,3],
@@ -560,7 +581,7 @@ const P=[
  off:["Так само, як впускний: стискач, 2 сухарі, тарілка, пружина.","Виштовхни клапан у бік камери згоряння."],on:["Новий маслознімний ковпачок, сухарі на мастило."],tools:["стискач пружин","магніт"]},
 {id:'cylinder',n:'Циліндр',en:'Cylinder',k:'цилиндр блок гильза',grp:'eng',deps:['cylinder_head','head_gasket'],out:[0,3,5],
  what:"Товста «труба», в якій поршень ходить вгору-вниз.",
- b:()=>{ext([[-.25,4.7],[1.85,4.7],[1.85,6],[-.25,6]],2.1,MT.cast,0,.1,[circle(.8,5.35,.5,24)]);cyl(.95,1.28,MT.steel,[.8,5.35,0],'y',36,undefined,undefined,true);cyl(.13,.5,MT.cast,[1.95,5.2,-.6],'x',12);},
+ b:()=>{ext([[-.25,4.7],[1.85,4.7],[1.85,6],[-.25,6]],2.1,MT.cast,0,.1,[circle(.8,5.35,.5,24)]);cyl(.95,1.28,MT.steel,[.8,5.35,0],'y',36,undefined,undefined,true);cyl(.13,.5,MT.cast,[1.95,5.2,-.6],'x',12);[4.85,5.1,5.35,5.6,5.85].forEach(y=>{rbox(2.5,.06,.24,MT.cast,[.8,y,1.13],.02);rbox(2.5,.06,.24,MT.cast,[.8,y,-1.13],.02);});},
  off:["Тримай ланцюг ГРМ на дроті.","Постукай гумовим молотком знизу, щоб відклеїлась прокладка.","Підніми циліндр рівно вгору.","Закрий отвір у двигуні чистою ганчіркою."],
  on:["Нова прокладка.","Змасти стінки циліндра і кільця маслом.","Стисни кільця пальцями або оправкою і надінь циліндр."],tools:["гумовий молоток","ганчірка"]},
 {id:'piston_pin',n:'Палець поршня зі стопорами',en:'Piston pin + circlips',k:'палец поршневой стопор',grp:'eng',deps:['cylinder'],out:[0,0,-5],
@@ -648,7 +669,7 @@ function buildFixed(){
  rbox(2.7,.7,.1,MT.plastic,[-1.9,7.3,1.5],.03);rbox(2.7,.7,.1,MT.plastic,[-1.9,7.3,-1.5],.03);
  rod([2.0,4.5,0],[2.95,10.3,0],.16,MT.steel);[[-.15,-.95],[-.15,.95],[1.75,-.95],[1.75,.95]].forEach(([x,z])=>rod([x,4.75,z],[x,6.0,z],.06,MT.steel));
  tube([[3.2,10.95,-3.7],[3.1,10.85,-2.6],[3.0,10.6,-1.2],[3.0,10.55,0],[3.0,10.6,1.2],[3.1,10.85,2.6],[3.2,10.95,3.7]],.13,MT.frame);
- [-1,1].forEach(s=>{cyl(.22,1.15,MT.rubber,[3.2,10.95,s*3.25],'z',20);rbox(.6,.35,.5,MT.plastic,[3.15,11.0,s*2.35],.08);
+ [-1,1].forEach(s=>{tube([[3.4,11.1,s*2.55],[4.0,11.05,s*2.85],[4.25,10.95,s*3.55]],.05,MT.chrome);rbox(.3,.22,.3,MT.dark,[3.4,11.1,s*2.55],.06);cyl(.22,1.15,MT.rubber,[3.2,10.95,s*3.25],'z',20);rbox(.6,.35,.5,MT.plastic,[3.15,11.0,s*2.35],.08);
    tube([[3.35,11.05,s*2.35],[3.9,11.05,s*2.7],[4.0,11.0,s*3.5]],.06,MT.chrome);});
  rbox(.22,.16,.35,MT.plastic,[3.0,11.12,2.25],.04);
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(30,16),new THREE.MeshBasicMaterial({map:TX.shadow,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;sh.userData.shadow=true;G.add(sh);
@@ -666,12 +687,14 @@ const scene=new THREE.Scene();
 const envTex=new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(),.04).texture;
 scene.environment=envTex;
 const tt=new THREE.Group();
-{const disc=new THREE.Mesh(new THREE.CylinderGeometry(15,15.3,.3,96),new THREE.MeshStandardMaterial({color:'#3a3d41',roughness:.55,metalness:.3}));disc.position.y=-.16;tt.add(disc);
+{const disc=new THREE.Mesh(new THREE.CylinderGeometry(15,15.3,.3,96),new THREE.MeshStandardMaterial({color:'#5a5e63',roughness:.7,metalness:.1,envMapIntensity:.25}));disc.receiveShadow=true;disc.position.y=-.16;tt.add(disc);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(15.05,.05,6,128),new THREE.MeshBasicMaterial({color:'#f5b324'}));ring.rotation.x=Math.PI/2;ring.position.y=.01;tt.add(ring);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(90,64),new THREE.MeshStandardMaterial({color:'#1b1d20',roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.3;tt.add(floor);}
 scene.add(tt);scene.fog=new THREE.Fog('#15171a',60,140);
 const rim=new THREE.DirectionalLight('#ffe3a8',.6);rim.position.set(-14,9,-10);scene.add(rim);
-const sun=new THREE.DirectionalLight('#ffffff',1.1);sun.position.set(8,20,6);scene.add(sun);
+const sun=new THREE.DirectionalLight('#ffffff',1.25);sun.position.set(10,26,8);scene.add(sun);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=true;
+{const mob=matchMedia('(max-width:860px)').matches;sun.shadow.mapSize.set(mob?1024:2048,mob?1024:2048);const c=sun.shadow.camera;c.left=-15;c.right=15;c.top=15;c.bottom=-15;c.near=5;c.far=60;c.updateProjectionMatrix();sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;}
 scene.add(new THREE.HemisphereLight('#ffffff','#5b5f55',.35));
 const camera=new THREE.PerspectiveCamera(36,1,.5,500);
 const controls=new THREE.OrbitControls(camera,cv);
