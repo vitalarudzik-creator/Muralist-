@@ -282,6 +282,7 @@ const MT={
  exhaust:S('#5b5550',.45,.85), tank:S('#d9d6cc',.5,0), belt:S('#2a2a28',.8,0),
  core:S('#ffffff',.6,.4,{map:TX.radiator}), floor:S('#ffffff',.85,0,{map:TX.floor}), batt:S('#ffffff',.55,0,{map:TX.battery}),
  filter:S('#ffffff',.9,0,{map:TX.filter}), face:new THREE.MeshStandardMaterial({map:TX.speedo,roughness:.2}),
+ boltHot:S('#ffcf3a',.25,.8,{emissive:'#a86f00'}),
  decal:new THREE.MeshStandardMaterial({map:TX.decal,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2})
 };
 const OV={
@@ -299,7 +300,8 @@ let G=null,TAG=null;
 function put(geo,mat,pos,rot){const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);m.userData.orig=mat;if(TAG)m.userData.anim=TAG;G.add(m);return m;}
 function ori(g,ax){if(ax==='z')g.rotateX(Math.PI/2);else if(ax==='x')g.rotateZ(-Math.PI/2);return g;}
 function rbox(w,h,d,mat,pos,r=.12,rot){r=Math.max(.004,Math.min(r,w/2-.002,h/2-.002,d/2-.002));return put(new THREE.RoundedBoxGeometry(w,h,d,3,r),mat,pos,rot);}
-function cyl(r,h,mat,pos,ax='y',seg=24,rTop,rot,open){return put(ori(new THREE.CylinderGeometry(rTop??r,r,h,seg,1,!!open),ax),mat,pos,rot);}
+function cyl(r,h,mat,pos,ax='y',seg=24,rTop,rot,open){const m=put(ori(new THREE.CylinderGeometry(rTop??r,r,h,seg,1,!!open),ax),mat,pos,rot);m.userData.ax=ax;return m;}
+function bolt(x,y,z,ax){return cyl(.1,.13,MT.chrome,[x,y,z],ax||'y',6);}
 function lathe(prof,mat,pos,ax='y',seg=40,rot){return put(ori(new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),seg),ax),mat,pos,rot);}
 function tube(pts,r,mat,closed=false,radial=12){const c=new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed,'centripetal');return put(new THREE.TubeGeometry(c,Math.max(24,pts.length*14),r,radial,closed),mat);}
 function rod(a,b,r,mat,seg=12){const A=V3(...a),B=V3(...b),d=B.clone().sub(A);const m=put(new THREE.CylinderGeometry(r,r,d.length(),seg),mat,A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());return m;}
@@ -356,33 +358,33 @@ const P=[
  b:()=>{ext([[-6.25,7.95],[-6.35,8.45],[-5.95,8.72],[-1,8.78],[.4,8.92],[1.15,8.88],[1.45,8.5],[1.4,7.95]],3.7,MT.seat,0,.34);put(new THREE.PlaneGeometry(1.9,.4),MT.seatLogo,[-4.6,8.45,1.86]);put(new THREE.PlaneGeometry(1.9,.4),MT.seatLogo,[-4.6,8.45,-1.86],[0,Math.PI,0]);},
  off:["Знайди важіль-фіксатор під заднім краєм сидіння.","Потягни важіль вгору і підніми задню частину сидіння.","Потягни сидіння назад — передні гачки вийдуть з-під фіксаторів."],
  on:["Заведи передні гачки під фіксатори спереду.","Натисни на задню частину до клацання. Смикни — не має зніматися."],tools:["без інструменту"]},
-{id:'front_rack',n:'Передній багажник',en:'Front rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
+{id:'front_rack',bolts:[[5.6,9.28,-2.6],[5.6,9.28,2.6],[9.1,9.28,-2.6],[9.1,9.28,2.6]],n:'Передній багажник',en:'Front rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
  what:"Металева решітка спереду, щоб возити речі.",
  b:()=>{rbox(4.4,1.0,6.4,MT.plastic,[7.4,8.75,0],.3);put(new THREE.PlaneGeometry(2.8,.6),MT.logo,[9.63,8.72,0],[0,Math.PI/2,0]);
    [-2.6,-1.3,0,1.3,2.6].forEach(z=>rbox(4.0,.16,.34,MT.plastic,[7.4,9.32,z],.07));tube(rrLoop(5.3,9.5,-3.1,3.1,9.42,.4),.1,MT.plastic,true);
    [-2.9,2.9].forEach(z=>rbox(.5,.3,.3,MT.dark,[9.45,9.35,z],.08));},
  off:["Відкрути болти кріплення багажника до рами (зазвичай 4 шт.).","Зніми багажник вгору."],on:["Постав на місце, закрути болти руками, потім дотягни хрест-навхрест."],tools:["головка 13 мм (перевір)","тріскачка"]},
-{id:'rear_rack',n:'Задній багажник',en:'Rear rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
+{id:'rear_rack',bolts:[[-6.8,8.48,-2.6],[-6.8,8.48,2.6],[-9.8,8.48,-2.6],[-9.8,8.48,2.6]],n:'Задній багажник',en:'Rear rack',k:'багажник решетка',grp:'body',deps:[],out:[0,4,0],
  what:"Металева решітка ззаду, щоб возити речі.",
  b:()=>{rbox(4.2,.45,6.5,MT.plastic,[-8.3,8.2,0],.18);[-7.0,-8.0,-9.0].forEach(x=>rbox(.3,.16,6.0,MT.plastic,[x,8.5,0],.06));
    tube(rrLoop(-10.35,-6.25,-3.2,3.2,8.55,.4),.1,MT.plastic,true);[-1,1].forEach(z=>rbox(.1,.28,.7,MT.red,[-10.42,8.15,z*2.6],.05));
    put(new THREE.PlaneGeometry(2.2,.48),MT.logo,[-8.3,8.2,3.27]);put(new THREE.PlaneGeometry(2.2,.48),MT.logo,[-8.3,8.2,-3.27],[0,Math.PI,0]);},
  off:["Відкрути болти кріплення багажника до рами.","Зніми багажник вгору."],on:["Болти руками, потім дотягни хрест-навхрест."],tools:["головка 13 мм (перевір)","тріскачка"]},
-{id:'pod',n:'Кожух керма з приладами',en:'Handlebar pod / instrument cluster',k:'спідометр приборка панель фара руль кермо замок',grp:'body',deps:[],out:[0,3,0],
+{id:'pod',bolts:[[3.0,9.88,-.8],[3.0,9.88,.8]],n:'Кожух керма з приладами',en:'Handlebar pod / instrument cluster',k:'спідометр приборка панель фара руль кермо замок',grp:'body',deps:[],out:[0,3,0],
  what:"Пластик на кермі: спідометр, лампочки і замок запалювання.",
  b:()=>{rbox(1.4,.75,2.5,MT.green,[3.0,10.25,0],.28);cyl(.46,.16,[MT.dark,MT.face,MT.dark],[2.88,10.62,0],'y',36,undefined,[0,0,.45]);
    cyl(.12,.12,MT.chrome,[3.35,10.62,-.85],'y',12);rbox(.8,.9,1.6,MT.green,[3.55,10.65,0],.22,[0,0,.28]);rbox(.08,.5,1.15,MT.chrome,[3.92,10.62,0],.05,[0,0,.28]);rbox(.12,.6,1.3,MT.lens,[3.98,10.63,0],.08,[0,0,.28]);rbox(.5,.3,.35,MT.plastic,[3.55,10.45,.75],.08);},
  off:["Викрути гвинти знизу кожуха.","Підніми кожух і від'єднай роз'єм приладів. Сфотографуй перед тим."],on:["Підключи роз'єм, перевір прилади ключем, потім закрути гвинти."],tools:["хрестова викрутка","торкс"]},
-{id:'side_L',n:'Бокова панель ліва',en:'Left side panel',k:'боковина пластик бок лева',grp:'body',deps:['seat'],out:[0,0,-5],
+{id:'side_L',bolts:[[-2.8,7.6,-3.2,'z'],[1.2,7.6,-3.2,'z'],[-1.0,6.45,-3.25,'z']],n:'Бокова панель ліва',en:'Left side panel',k:'боковина пластик бок лева',grp:'body',deps:['seat'],out:[0,0,-5],
  what:"Пластикова боковина під сидінням зліва, закриває двигун збоку.",
  b:()=>{ext([[-3.2,7.9],[1.7,7.9],[1.75,7.2],[.9,6.3],[-1.6,6.15],[-3.2,6.6]],.22,MT.green,-3.05,.06);rbox(4.4,.32,.26,MT.plastic,[-.8,6.4,-3.08],.08,[0,0,.06]);},
  off:["Сидіння має бути зняте.","Вийми пластикові пістони: піддягни центр плоскою викруткою і витягни весь пістон. Або викрути гвинти.","Обережно відтягни панель від язичків — старий пластик ламається."],
  on:["Встав язички в пази, потім пістони або гвинти. Не перетягуй — пластик тріскає."],tools:["плоска викрутка","торкс"]},
-{id:'side_R',n:'Бокова панель права',en:'Right side panel',k:'боковина пластик бок права',grp:'body',deps:['seat'],out:[0,0,5],
+{id:'side_R',bolts:[[-2.8,7.6,3.2,'z'],[1.2,7.6,3.2,'z'],[-1.0,6.45,3.25,'z']],n:'Бокова панель права',en:'Right side panel',k:'боковина пластик бок права',grp:'body',deps:['seat'],out:[0,0,5],
  what:"Пластикова боковина під сидінням справа. За нею свічка і вихлоп.",
  b:()=>{ext([[-3.2,7.9],[1.7,7.9],[1.75,7.2],[.9,6.3],[-1.6,6.15],[-3.2,6.6]],.22,MT.green,3.05,.06);rbox(4.4,.32,.26,MT.plastic,[-.8,6.4,3.08],.08,[0,0,.06]);},
  off:["Сидіння має бути зняте.","Вийми пістони або викрути гвинти.","Обережно відтягни панель від язичків."],on:["Язички в пази, потім пістони або гвинти без перетягування."],tools:["плоска викрутка","торкс"]},
-{id:'front_cab',n:'Передній пластик (капот і крила)',en:'Front cab / front fender',k:'капот крило передок пластик кузов фары фара',grp:'body',deps:['seat','front_rack','side_L','side_R'],out:[2,6,0],
+{id:'front_cab',bolts:[[9.9,8.3,-2.9,'x'],[9.9,8.3,2.9,'x'],[3.2,7.45,-4.0],[3.2,7.45,4.0]],n:'Передній пластик (капот і крила)',en:'Front cab / front fender',k:'капот крило передок пластик кузов фары фара',grp:'body',deps:['seat','front_rack','side_L','side_R'],out:[2,6,0],
  what:"Весь передній зелений пластик: капот і крила разом з фарами. Під ним бак і радіатор.",
  b:()=>{sweptFender(6.45,1,4.6,3.35,MT.green);sweptFender(6.45,1,-4.6,3.35,MT.green);
    ext([[1.75,7.2],[1.95,8.9],[2.35,9.2],[4.7,9.2],[5.7,8.45],[8.2,8.25],[8.35,6.2],[5,5.9],[2.6,6.4]],6.1,MT.green,0,.42);
@@ -398,7 +400,7 @@ const P=[
    plane(2.5,.98,MT.decal,[2.9,8.25,3.08]);plane(2.5,.98,MT.decal,[2.9,8.25,-3.08],[0,Math.PI,0]);},
  off:["Відкрути кришку бензобака (після того одразу закрути її назад, щоб не потрапило сміття).","Відкрути всі гвинти і пістони по краях крил, біля підніжок і спереду.","Від'єднай роз'єми фар — сфотографуй, куди що йде.","Підніми пластик і обережно проведи над кермом."],
  on:["Опусти пластик, підключи фари.","Закрути гвинти і пістони, поверни кришку бака.","Перевір, що світять фари."],tools:["викрутки","торкси","головки 8–13 мм"]},
-{id:'rear_cab',n:'Задній пластик',en:'Rear cab / rear fender',k:'заднее крыло пластик кузов ліхтар фонарь',grp:'body',deps:['seat','rear_rack'],out:[-2,6,0],
+{id:'rear_cab',bolts:[[-3.6,7.5,-4.0],[-3.6,7.5,4.0],[-10.2,7.6,-2.5,'x'],[-10.2,7.6,2.5,'x']],n:'Задній пластик',en:'Rear cab / rear fender',k:'заднее крыло пластик кузов ліхтар фонарь',grp:'body',deps:['seat','rear_rack'],out:[-2,6,0],
  what:"Задній зелений пластик з крилами і стоп-сигналом.",
  b:()=>{sweptFender(-6.45,-1,4.45,3.4,MT.green);sweptFender(-6.45,-1,-4.45,3.4,MT.green);
    ext([[-3.2,6.6],[-3.3,7.85],[-6.3,7.85],[-6.6,7.95],[-9.6,7.95],[-10.25,7.5],[-10.3,6.3],[-9.6,5.95],[-4.2,6.1]],6.1,MT.green,0,.42);
@@ -406,7 +408,7 @@ const P=[
  off:["Відкрути гвинти і пістони по краях.","Від'єднай роз'єм заднього ліхтаря.","Зніми пластик вгору і назад."],on:["Опусти пластик, підключи ліхтар, закрути кріплення."],tools:["викрутки","торкси","головки 8–13 мм"]},
 
 /* ---------------- electrics ---------------- */
-{id:'battery',n:'Акумулятор',en:'Battery',k:'акб аккумулятор батарея',grp:'elec',deps:['seat'],out:[0,6,0],
+{id:'battery',bolts:[[-5.0,7.95,.35],[-5.0,7.95,-.35]],n:'Акумулятор',en:'Battery',k:'акб аккумулятор батарея',grp:'elec',deps:['seat'],out:[0,6,0],
  what:"Батарея. Дає струм, щоб крутився стартер і працювала вся електрика.",
  b:()=>{rbox(1.8,1.2,1.25,MT.plastic,[-4.4,7.1,0],.06);plane(1.7,.85,MT.batt,[-4.4,7.1,.64]);
    cyl(.12,.2,MT.red,[-5.0,7.8,.35],'y',12);cyl(.12,.2,MT.plastic,[-5.0,7.8,-.35],'y',12);
@@ -414,11 +416,11 @@ const P=[
  off:["Вимкни запалювання.","Відкрути СПОЧАТКУ мінус (чорний дріт), потім плюс (червоний).","Зніми притискну планку або гумку, витягни акумулятор."],
  on:["Спочатку плюс (червоний), потім мінус (чорний).","Затягни клеми щільно — слабка клема дає «стартер не крутить»."],tools:["ключ 10 мм або хрестова викрутка"],
  warn:"Не клади ключ так, щоб він торкнувся обох клем одночасно — буде іскра."},
-{id:'ecu',n:'Блок керування (ECU)',en:'ECU / CDI',k:'мозги эбу компьютер блок cdi',grp:'elec',deps:['seat'],out:[0,4,3],
+{id:'ecu',bolts:[[-4.9,7.2,2.35,'z'],[-3.9,7.2,2.35,'z']],n:'Блок керування (ECU)',en:'ECU / CDI',k:'мозги эбу компьютер блок cdi',grp:'elec',deps:['seat'],out:[0,4,3],
  what:"Мозок двигуна (ECU): за даними датчиків вирішує, коли дати іскру і скільки бензину бризнути через форсунку.",
  b:()=>{rbox(1.1,.9,.35,MT.plastic,[-4.4,7.2,2.15],.08);rbox(.4,.32,.3,MT.dark,[-3.72,7.2,2.15],.05);},
  off:["Відключи акумулятор.","Відщепни роз'єм: натисни фіксатор, не тягни за дроти.","Зніми блок з кріплення."],on:["Роз'єм до клацання, потім підключи акумулятор."],tools:["без інструменту","викрутка"]},
-{id:'starter',n:'Стартер',en:'Starter motor',k:'стартер',grp:'elec',deps:['battery','side_R'],out:[0,2,4],
+{id:'starter',bolts:[[-1.2,4.62,1.62,'z'],[-1.2,5.38,1.62,'z']],n:'Стартер',en:'Starter motor',k:'стартер',grp:'elec',deps:['battery','side_R'],out:[0,2,4],
  what:"Маленький електромотор, який прокручує двигун, коли тиснеш кнопку запуску.",
  b:()=>{cyl(.36,1.1,MT.plastic,[-1.2,5.0,.95],'z',24);cyl(.33,.22,MT.alu,[-1.2,5.0,1.6],'z',24);cyl(.06,.25,MT.copper,[-1.2,5.38,1.3],'y',8);},
  off:["Акумулятор відключений!","Відкрути гайку товстого дроту на стартері.","Відкрути 2 болти кріплення і витягни стартер."],on:["Стартер на місце, 2 болти, потім товстий дріт.","Підключи акумулятор."],tools:["головки 10–12 мм"]},
@@ -433,7 +435,7 @@ const P=[
  off:["Статор прикручений зсередини кришки: відкрути 3 гвинти і тримач дроту.","Маховик на колінвалу знімається тільки знімачем маховика."],on:["Дріт статора — через гумовий ущільнювач, щоб не перетерся."],tools:["торкс або шестигранник","знімач маховика"]},
 
 /* ---------------- fuel & air ---------------- */
-{id:'airbox_lid',n:'Кришка повітряного фільтра',en:'Airbox lid',k:'крышка воздушного фильтра коробка',grp:'fuel',deps:['seat'],out:[0,4,0],
+{id:'airbox_lid',bolts:[],n:'Кришка повітряного фільтра',en:'Airbox lid',k:'крышка воздушного фильтра коробка',grp:'fuel',deps:['seat'],out:[0,4,0],
  what:"Кришка коробки, де стоїть повітряний фільтр.",
  b:()=>{rbox(2.8,.22,3.1,MT.plastic,[-1.9,7.75,0],.08);[[-3.25,-1],[-3.25,1],[-.55,-1],[-.55,1]].forEach(([x,z])=>rbox(.12,.35,.3,MT.dark,[x,7.55,z],.03));},
  off:["Сидіння зняте.","Відщепни защіпки по краях кришки."],on:["Кришка рівно, всі защіпки клацнули."],tools:["без інструменту"]},
@@ -441,7 +443,7 @@ const P=[
  what:"Чистить повітря перед тим, як воно піде в двигун. Брудний фільтр — двигун «задихається».",
  b:()=>{cyl(.55,2.3,MT.filter,[-1.9,7.25,0],'z',48);cyl(.6,.08,MT.plastic,[-1.9,7.25,1.16],'z',32);cyl(.6,.08,MT.plastic,[-1.9,7.25,-1.16],'z',32);},
  off:["Відкрути хомут або фіксатор фільтра.","Витягни фільтр. Подивись у патрубок: має бути сухо і без пилу."],on:["Фільтр має сісти рівно по всьому колу. Щілина — пил прямо в двигун."],tools:["викрутка"]},
-{id:'fuel_tank',n:'Паливний бак',en:'Fuel tank',k:'бак бензобак топливо бензин',grp:'fuel',deps:['front_cab'],out:[0,7,0],
+{id:'fuel_tank',bolts:[[2.9,8.95,-1.7],[2.9,8.95,1.7],[4.9,8.95,-1.7],[4.9,8.95,1.7]],n:'Паливний бак',en:'Fuel tank',k:'бак бензобак топливо бензин',grp:'fuel',deps:['front_cab'],out:[0,7,0],
  what:"Бак для бензину. Кришка бака виходить наверх через капот.",
  b:()=>{rbox(2.2,1.8,4.2,MT.tank,[3.9,8.0,0],.45);cyl(.2,.35,MT.plastic,[4.3,9.05,.9],'y',16);cyl(.34,.22,MT.plastic,[4.3,9.3,.9],'y',8);},
  off:["Бак має бути майже порожній (або злий бензин).","Відключи акумулятор.","Від'єднай паливний шланг або роз'єм насоса. Підклади ганчірку.","Відкрути кріплення бака і зніми його вгору."],
@@ -459,7 +461,7 @@ const P=[
  off:["Скинь тиск у паливній системі: від'єднай роз'єм насоса і прокрути стартером 2–3 секунди.","Відключи акумулятор.","Від'єднай роз'єм форсунки (натисни фіксатор).","Зніми паливну трубку з форсунки — підклади ганчірку, буде трохи бензину.","Відкрути тримач і обережно витягни форсунку."],
  on:["Нові гумові кільця на форсунці, змасти їх краплею масла.","Встав форсунку до упору, тримач, трубку і роз'єм.","Ключ на запалювання: насос погуде — подивись, щоб ніде не капало."],tools:["головка 8 мм","плоска викрутка","ганчірка"],
  warn:"Бензин у трубці під тиском. Спочатку скинь тиск."},
-{id:'throttle_body',n:'Дросельна заслінка',en:'Throttle body (EFI)',k:'дроссель дросель заслонка впуск датчик tps',grp:'fuel',deps:['seat','fuel_tank','injector'],out:[0,4,0],
+{id:'throttle_body',bolts:[[-.9,7.25,0],[-.1,7.05,0]],n:'Дросельна заслінка',en:'Throttle body (EFI)',k:'дроссель дросель заслонка впуск датчик tps',grp:'fuel',deps:['seat','fuel_tank','injector'],out:[0,4,0],
  what:"Корпус із заслінкою: крутиш газ — вона відкривається і пускає в двигун більше повітря. На ньому датчик положення дроселя (TPS).",
  b:()=>{cyl(.42,.8,MT.alu,[-.5,6.85,0],'x',24);cyl(.46,.35,MT.rubber,[-1.05,6.95,0],'x',20);cyl(.44,.35,MT.rubber,[.02,6.75,0],'x',20);
    rbox(.3,.3,.25,MT.plastic,[-.5,6.85,.5],.05);cyl(.18,.2,MT.alu,[-.5,6.85,-.5],'z',16);tube([[-.5,6.85,-.6],[-.4,7.6,-.9],[1.5,8.6,-.8],[2.9,10.3,1.6]],.04,MT.plastic);},
@@ -467,7 +469,7 @@ const P=[
  on:["Патрубки до упору, хомути затягни.","Трос газу: ручка має повертатися сама, без заїдання."],tools:["викрутки","головка 8 мм"]},
 
 /* ---------------- cooling & exhaust ---------------- */
-{id:'radiator',n:'Радіатор з вентилятором',en:'Radiator + fan',k:'радиатор охлаждение антифриз вентилятор',grp:'cool',deps:['front_cab','front_rack'],out:[6,1,0],
+{id:'radiator',bolts:[[7.5,7.6,1.9,'x'],[7.5,7.6,-1.9,'x'],[7.5,5.0,1.9,'x'],[7.5,5.0,-1.9,'x']],n:'Радіатор з вентилятором',en:'Radiator + fan',k:'радиатор охлаждение антифриз вентилятор',grp:'cool',deps:['front_cab','front_rack'],out:[6,1,0],
  what:"Охолоджує двигун: антифриз іде через соти, вентилятор їх обдуває.",
  b:()=>{put(new THREE.BoxGeometry(.3,2.5,3.8),[MT.core,MT.core,MT.plastic,MT.plastic,MT.plastic,MT.plastic],[7.3,6.3,0]);
    rbox(.42,2.7,.3,MT.plastic,[7.3,6.3,2.02],.06);rbox(.42,2.7,.3,MT.plastic,[7.3,6.3,-2.02],.06);
@@ -476,11 +478,11 @@ const P=[
    TAG=null;tube([[7.1,7.3,1.2],[5,7.0,1.2],[2.8,6.9,.9],[2.0,6.7,.7]],.17,MT.rubber);tube([[7.1,5.3,-1.2],[4.5,4.3,-1.1],[2.4,4.4,-.8]],.17,MT.rubber);},
  off:["Двигун ХОЛОДНИЙ. Не відкривай кришку радіатора на гарячому!","Злий антифриз у таз (нижній патрубок або зливна пробка).","Від'єднай роз'єм вентилятора.","Послаб хомути, зніми верхній і нижній патрубки.","Відкрути кріплення і зніми радіатор."],
  on:["Залий антифриз, вижени повітря: прогрій з відкритою пробкою і доливай.","Перевір, що вентилятор вмикається, коли двигун прогрівся."],tools:["викрутки","головки 8–10 мм","таз"]},
-{id:'exhaust_pipe',n:'Випускна труба (коліно)',en:'Exhaust header pipe',k:'выхлоп выхлопная труба коллектор',grp:'cool',deps:['side_R'],out:[0,0,6],
+{id:'exhaust_pipe',bolts:[[2.15,6.75,.3,'x'],[2.15,6.25,.3,'x']],n:'Випускна труба (коліно)',en:'Exhaust header pipe',k:'выхлоп выхлопная труба коллектор',grp:'cool',deps:['side_R'],out:[0,0,6],
  what:"Труба, по якій гарячі гази йдуть з двигуна в глушник.",
  b:()=>{tube([[1.95,6.5,.3],[2.7,6.1,.6],[2.9,5.2,1.3],[2,4.9,2.0],[0,5.2,2.3],[-2.5,5.5,2.35],[-4.5,5.6,2.3]],.2,MT.exhaust);cyl(.32,.12,MT.exhaust,[2.05,6.5,.3],'x',16);},
  off:["Тільки на холодному!","Зніми пружини з'єднання з глушником (гачок для пружин або плоскогубці).","Відкрути гайки на голівці (заздалегідь побризкай WD-40, вони прикипають).","Витягни трубу."],on:["Нова прокладка вихлопу в голівку.","Гайки на голівці рівномірно, потім пружини."],tools:["головка 10–12 мм","WD-40","гачок для пружин"]},
-{id:'muffler',n:'Глушник',en:'Muffler',k:'глушитель выхлоп',grp:'cool',deps:[],out:[-3,0,5],
+{id:'muffler',bolts:[[-5.2,6.35,2.3],[-7.2,6.35,2.3]],n:'Глушник',en:'Muffler',k:'глушитель выхлоп',grp:'cool',deps:[],out:[-3,0,5],
  what:"Глушник: робить звук двигуна тихішим.",
  b:()=>{lathe([[.001,-1.6],[.4,-1.55],[.68,-1.35],[.72,-1],[.72,1],[.68,1.35],[.4,1.55],[.001,1.6]],MT.exhaust,[-6.2,5.6,2.3],'x',32);cyl(.12,.7,MT.dark,[-8.05,5.5,2.3],'x',12);},
  off:["Зніми пружини з'єднання з трубою.","Відкрути болти кріплення до рами, зніми глушник назад."],on:["Глушник на трубу, кріплення, потім пружини."],tools:["головки 12–13 мм"]},
@@ -490,7 +492,7 @@ const P=[
  what:"Чистить масло двигуна від бруду і стружки.",
  b:()=>{cyl(.4,.7,MT.plastic,[2.4,3.3,.9],'x',24);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;rbox(.5,.06,.06,MT.dark,[2.5,3.3+Math.sin(a)*.4,.9+Math.cos(a)*.4],.02);}},
  off:["Двигун теплий, але не гарячий.","Підстав таз.","Знімачем фільтра відкрути проти годинникової стрілки."],on:["Змасти гумку нового фільтра маслом.","Закрути руками до торкання гумки і ще на 3/4 оберта. Без ключа."],tools:["знімач фільтра","таз"],note:"Розташування фільтра на різних роках відрізняється — звір з мануалом."},
-{id:'oil_tank',n:'Масляний бак',en:'Oil tank (dry sump)',k:'масляный бак масло щуп',grp:'eng',deps:['side_L'],out:[0,0,-5],
+{id:'oil_tank',bolts:[[-3.5,6.6,-2.32,'z'],[-2.5,6.6,-2.32,'z']],n:'Масляний бак',en:'Oil tank (dry sump)',k:'масляный бак масло щуп',grp:'eng',deps:['side_L'],out:[0,0,-5],
  what:"Бак для масла двигуна. Тут перевіряють рівень масла щупом.",
  b:()=>{rbox(1.4,1.3,.8,MT.plastic,[-3,6.1,-1.9],.18);cyl(.16,.2,MT.yellow,[-2.7,6.85,-1.9],'y',12);tube([[-3.4,5.5,-1.9],[-3,4.6,-1.6],[-1.4,3.6,-1.4]],.09,MT.rubber);},
  off:["Злий масло через зливну пробку.","Познач і від'єднай масляні шланги.","Відкрути кріплення."],on:["Шланги кожен на своє місце.","Залий масло, заведи, перевір рівень щупом на теплому двигуні."],tools:["головки","таз","маркер"]},
@@ -526,7 +528,7 @@ const P=[
  b:()=>{ext([[-.3,5.98],[1.9,5.98],[1.9,6.03],[-.3,6.03]].map(([x,y])=>[x,y]),2.2,MT.copper,0,0);},
  off:["Голівка вже знята.","Обережно зніми прокладку з циліндра. Не дряпай поверхні — чисти тільки пластиковим скребком."],
  on:["Тільки нова прокладка! Стара не тримає.","Поклади правильним боком (мітка «UP» або «TOP» — вгору), отвори мають збігатися."],tools:["пластиковий скребок"],warn:"Стару прокладку не ставлять повторно."},
-{id:'water_pump',n:'Водяна помпа',en:'Water pump',k:'помпа водяная насос антифриз охолодження',grp:'cool',deps:['side_R'],out:[0,0,4],
+{id:'water_pump',bolts:[[1.2,4.0,1.52,'z'],[1.9,4.6,1.52,'z'],[1.2,4.6,1.52,'z']],n:'Водяна помпа',en:'Water pump',k:'помпа водяная насос антифриз охолодження',grp:'cool',deps:['side_R'],out:[0,0,4],
  what:"Насос, який ганяє антифриз по колу: двигун → радіатор → назад. Крутиться від двигуна.",
  b:()=>{cyl(.45,.3,MT.alu,[1.55,4.3,1.35],'z',28);gear(1.55,4.3,1.2,.32,8,.08,MT.steel);cyl(.12,.6,MT.alu,[1.55,4.8,1.45],'y',12);},
  off:["Злий антифриз.","Від'єднай патрубки від помпи.","Відкрути болти кришки помпи і зніми її. Подивись на крильчатку: лопаті цілі?"],
@@ -587,11 +589,18 @@ const P=[
 /* ---------------- drive ---------------- */
 wheel('wheel_FL','Колесо переднє ліве',6.45,-4.75,2.0),wheel('wheel_FR','Колесо переднє праве',6.45,4.75,2.0),
 wheel('wheel_RL','Колесо заднє ліве',-6.45,-4.45,2.8),wheel('wheel_RR','Колесо заднє праве',-6.45,4.45,2.8),
-{id:'cv_front',n:'Передні півосі (ШРУСи)',en:'Front CV axles',k:'шрус полуось граната пыльник',grp:'drive',deps:['wheel_FL','wheel_FR'],out:[3,0,0],
+...[['caliper_FL','лівий',-1,'wheel_FL'],['caliper_FR','правий',1,'wheel_FR']].map(([id,nm,s,w])=>({id,n:'Гальмівний супорт передній '+nm,en:'Front brake caliper',k:'супорт суппорт гальма тормоза колодки',grp:'drive',deps:[w],out:[1.5,1.5,s*2.5],
+ what:'Затискає гальмівний диск колодками і зупиняє колесо. Усередині — колодки, які стираються.',
+ b:()=>{rbox(.55,.75,.42,MT.dark,[5.75,3.95,s*4.1],.12,[0,0,.75]);rbox(.4,.55,.08,MT.plastic,[5.78,3.92,s*4.33],.04,[0,0,.75]);tube([[5.7,4.3,s*4.0],[5.6,5.2,s*3.6],[5.9,6.8,s*2.8]],.04,MT.rubber);},
+ bolts:[[5.55,4.25,s*3.85,'z'],[6.05,3.65,s*3.85,'z']],
+ off:['Колесо вже зняте.','Відкрути 2 болти кріплення супорта (світяться жовтим).','Зніми супорт з диска і підв\'яжи дротом — не вішай на гальмівному шланзі!','Поки супорт знятий, не тисни гальмо: колодки зійдуться.'],
+ on:['Надінь супорт на диск, закрути 2 болти.','Покачай ручку гальма, поки вона не стане тугою.','Перевір, що колесо крутиться вільно і гальмує.'],tools:['головка або шестигранник (перевір розмір)','дріт'],
+ warn:'Після роботи з гальмами завжди перевір їх на малій швидкості.'})),
+{id:'cv_front',n:'Передні півосі (ШРУСи)',en:'Front CV axles',k:'шрус полуось граната пыльник',grp:'drive',deps:['wheel_FL','wheel_FR','caliper_FL','caliper_FR'],out:[3,0,0],
  what:"Вали, що крутять передні колеса (повний привід). Гумові пильники на них не мають бути рваними.",
  b:()=>{[-1,1].forEach(s=>{rod([6.45,3.05,s*.8],[6.45,3.17,s*3.7],.12,MT.steel);boot([6.45,3.08,s*1.2]);boot([6.45,3.15,s*3.3]);});},
  off:["Зніми шплінт і гайку маточини.","Зніми гальмівний супорт і підв'яжи — не вішай на шланг!","Від'єднай нижню кульову опору, витягни піввісь з редуктора."],on:["Новий шплінт.","Перевір гальма перед виїздом."],tools:["головки","велика головка на гайку маточини","плоскогубці"]},
-{id:'front_gearcase',n:'Передній редуктор (AWD)',en:'Front gearcase',k:'редуктор передний awd полный привод',grp:'drive',deps:['cv_front'],out:[4,2,0],
+{id:'front_gearcase',bolts:[[5.8,3.62,-.55],[5.8,3.62,.55],[7.1,3.62,-.55],[7.1,3.62,.55]],n:'Передній редуктор (AWD)',en:'Front gearcase',k:'редуктор передний awd полный привод',grp:'drive',deps:['cv_front'],out:[4,2,0],
  what:"Вмикає повний привід і крутить передні півосі.",
  b:()=>{rbox(1.4,1.2,1.5,MT.alu,[6.45,3,0],.3);cyl(.3,.4,MT.plastic,[6.45,3.75,.3],'y',16);[-.3,0,.3].forEach(z=>rbox(1.45,.05,.08,MT.alu,[6.45,2.5,z],.02));},
  off:["Злий масло з редуктора.","Від'єднай роз'єм котушки AWD.","Відкрути кріплення до рами і зніми редуктор з вала."],on:["Залий спеціальну рідину для редуктора за мануалом."],tools:["головки","таз"]}
@@ -609,7 +618,7 @@ function buildFixed(){
   rod([0,3.8,s*1.4],[0,3.9,s*3.2],.1,F);
   rod([5.6,2.7,s*1.5],[6.45,2.9,s*3.85],.1,F);rod([7.3,2.7,s*1.5],[6.45,2.9,s*3.85],.1,F);
   rod([6.45,3.5,s*3.95],[6.0,7.0,s*2.9],.18,MT.dark);spring([6.36,4.3,s*3.73],[6.08,6.6,s*3.05],.36,8,.06,MT.frame);
-  cyl(.5,.5,MT.dark,[6.45,3.17,s*3.95],'z',20);cyl(1.05,.08,MT.steel,[6.45,3.17,s*4.1],'z',36);
+  cyl(.5,.5,MT.dark,[6.45,3.17,s*3.95],'z',20);cyl(1.05,.08,MT.steel,[6.45,3.17,s*4.1],'z',36);rod([5.2,4.4,s*.35],[5.85,3.55,s*3.55],.07,MT.steel);cyl(.12,.15,MT.dark,[5.85,3.55,s*3.6],'y',12);
   rod([-5.5,2.7,s*1.2],[-6.45,2.85,s*3.3],.1,F);rod([-7.4,2.7,s*1.2],[-6.45,2.85,s*3.3],.1,F);
   rod([-6.45,3.6,s*3.2],[-5.8,7.2,s*1.9],.18,MT.dark);spring([-6.35,4.4,s*2.95],[-5.9,6.7,s*2.1],.36,8,.06,MT.frame);
   cyl(.5,.5,MT.dark,[-6.45,3.17,s*3.3],'z',20);
@@ -654,10 +663,14 @@ controls.target.set(0,5,0);camera.position.set(24,12,-23);controls.update();
 
 const fixedG=new THREE.Group();G=fixedG;buildFixed();scene.add(fixedG);
 const pickables=[];
-P.forEach(p=>{G=new THREE.Group();p.obj=G;p.b();p.meshes=G.children.filter(o=>o.isMesh);
+const isBolt=m=>m.geometry&&m.geometry.type==='CylinderGeometry'&&m.geometry.parameters.radialSegments===6&&m.geometry.parameters.radiusTop<.15;
+const AXV={x:V3(1,0,0),y:V3(0,1,0),z:V3(0,0,1)};
+P.forEach(p=>{G=new THREE.Group();p.obj=G;p.b();(p.bolts||[]).forEach(b=>bolt(...b));p.meshes=G.children.filter(o=>o.isMesh);
  p.meshes.forEach(m=>{m.userData.id=p.id;pickables.push(m);});
  const box=new THREE.Box3().setFromObject(G);p.center=box.getCenter(V3());p.radius=box.getBoundingSphere(new THREE.Sphere()).radius;
  p.cur=V3();p.from=V3();p.to=V3();scene.add(G);});
+P.forEach(p=>{p.boltMeshes=p.meshes.filter(isBolt);p.boltMeshes.forEach(m=>{m.userData.bolt=true;const a=AXV[m.userData.ax||'y'].clone(),c=m.position.clone().sub(p.center);
+ if(a.dot(c)<0)a.negate();m.userData.dir=a;m.userData.p0=m.position.clone();m.userData.q0=m.quaternion.clone();});});
 document.getElementById('loading').remove();
 const ANIMP={crankshaft:'crank',piston:'piston',piston_rings:'piston',piston_pin:'piston',valve_in:'vin',valve_ex:'vex',camshaft:'cam',drive_clutch:'drive',driven_clutch:'driven'};
 const animMeshes=[];
@@ -712,6 +725,7 @@ function requestRender(){if(!pending){pending=true;requestAnimationFrame(frame);
 const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(t){pending=false;
+ if(guide&&!guide.done&&guide.dir==='off'&&!sketch){const gp=byId[guide.steps[guide.i]];if(gp&&gp.boltMeshes.length&&!isOff(gp.id)){gp.boltMeshes.forEach(m=>m.rotateOnWorldAxis(m.userData.dir,.04));requestRender();}}
  if(eng.on){const dt=Math.min(.05,(t-(eng.last||t))/1000);eng.last=t;eng.theta+=dt*eng.speed*Math.PI*2;applyEngine();requestRender();}
  if(anim){const k=Math.min(1,(t-anim.t0)/anim.dur),e=ease(k);P.forEach(p=>{p.cur.lerpVectors(p.from,p.to,e);p.obj.position.copy(p.cur);});
    if(k<1)requestRender();else{const cb=anim.cb;anim=null;cb&&cb();}}
@@ -746,6 +760,7 @@ function paint(){
    p.meshes.forEach(m=>{m.material=baseMat(m,p.grp==='body'&&!off,ghost);
      if(m.userData.lug)m.visible=!sketch;
      if(sketch)edgesFor(m);if(m.userData.edges)m.userData.edges.visible=sketch;
+     if(m.userData.bolt&&kind==='hot'&&!sketch){m.material=MT.boltHot;if(m.userData.ov)m.userData.ov.visible=false;return;}
      if(kind&&!(m.userData.lug&&sketch)){const o=overlayFor(m);o.material=OV[kind];o.visible=true;}else if(m.userData.ov)m.userData.ov.visible=false;});});
  fixedG.children.forEach(m=>{if(!m.isMesh)return;if(m.userData.shadow){m.visible=!sketch;return;}m.material=baseMat(m,false,!!sysSel&&m.userData.sys!==sysSel);if(sketch)edgesFor(m);if(m.userData.edges)m.userData.edges.visible=sketch;});
  legend();requestRender();}
@@ -778,7 +793,11 @@ function startReassembly(){if(!guide)return;const steps=guide.steps.slice().reve
  guide={target:guide.target,steps,i:0,dir:'on',done:false};paint();ui();focusPart(steps[0]);toGuide();}
 function guideNext(){if(!guide||busy)return;const id=guide.steps[guide.i];
  const after=()=>{guide.i++;if(guide.i>=guide.steps.length){guide.done=true;guide.i=guide.steps.length-1;paint();ui();focusPart(guide.target);}else{paint();ui();focusPart(guide.steps[guide.i]);}};
- if(guide.dir==='off'){if(!isOff(id)&&canOff(id))doOff([id],after);else after();}else{if(isOff(id)&&canOn(id))doOn([id],after);else after();}}
+ if(guide.dir==='off'){if(!isOff(id)&&canOff(id))unscrew(byId[id],()=>doOff([id],after));else after();}else{if(isOff(id)&&canOn(id))doOn([id],()=>screwIn(byId[id],after));else after();}}
+function boltAnim(p,from,to,cb){const bs=p.boltMeshes;if(!bs.length||reduce()){bs.forEach(m=>{m.position.copy(m.userData.p0);m.quaternion.copy(m.userData.q0);});cb();return;}busy=true;const t0=performance.now();
+ (function st(t){const k=Math.min(1,(t-t0)/750),d=from+(to-from)*ease(k);bs.forEach(m=>{m.position.copy(m.userData.p0).addScaledVector(m.userData.dir,d*.6);m.rotateOnWorldAxis(m.userData.dir,(to>from?1:-1)*.35);});requestRender();
+  if(k<1)requestAnimationFrame(st);else{bs.forEach(m=>{m.position.copy(m.userData.p0);m.quaternion.copy(m.userData.q0);});busy=false;cb();}})(t0);}
+const unscrew=(p,cb)=>boltAnim(p,0,1,cb),screwIn=(p,cb)=>{if(!p.boltMeshes.length){cb();return;}p.boltMeshes.forEach(m=>m.position.copy(m.userData.p0).addScaledVector(m.userData.dir,.6));boltAnim(p,1,0,cb);};
 function guideBack(){if(!guide||busy)return;
  if(guide.done){guide.done=false;}else{if(guide.i===0)return;guide.i--;}
  const id=guide.steps[guide.i];const after=()=>{paint();ui();focusPart(id);};
@@ -805,7 +824,7 @@ function ui(){
     '<div class="bar"><i style="width:'+Math.round(guide.i/N*100)+'%"></i></div>'+
     '<div class="verb">'+(off?'Зніми':'Постав на місце')+(guide.steps[N-1]===id&&off?' · це наша ціль':'')+'</div><h3>'+esc(p.n)+'</h3>'+
     '<p class="what"><b>Що це:</b> '+esc(p.what)+'</p>'+(p.warn?'<div class="warn">'+esc(p.warn)+'</div>':'')+
-    '<div class="steps"><h4>'+(off?'Як зняти':'Як поставити')+'</h4>'+li(off?p.off:p.on)+'<h4>Інструмент</h4>'+toolsHTML(p)+(p.note?'<p class="empty">'+esc(p.note)+'</p>':'')+'</div>'+
+    '<div class="steps"><h4>'+(off?'Як зняти':'Як поставити')+'</h4>'+li(off?p.off:p.on)+'<h4>Інструмент</h4>'+toolsHTML(p)+(p.boltMeshes.length?'<p class="what"><b>Кріплення:</b> '+p.boltMeshes.length+' шт. — на моделі світяться жовтим і крутяться. '+(off?'Відкрути всі, тоді знімай.':'Закрути всі руками, потім дотягни.')+'</p>':'')+(p.note?'<p class="empty">'+esc(p.note)+'</p>':'')+'</div>'+
     '<div class="acts"><button class="btn primary big" data-g="next">'+(off?'Зняв, далі →':'Поставив, далі →')+'</button><button class="btn" data-g="back"'+(guide.i===0?' disabled':'')+'>← Назад</button></div>'+links(p)+'</div>';}
  }else if(game){gb.hidden=false;badge.hidden=false;badge.textContent='Збери сам · лишилось '+stack.length;
   gb.innerHTML='<div class="card guide"><div class="gtop"><span class="gcount">ЗБЕРИ САМ</span><button class="gclose" data-g="gexit">вийти</button></div>'+
