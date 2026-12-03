@@ -63,6 +63,15 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-botto
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .thumbs button{padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:4/3}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.jobs{display:grid;gap:6px}
+.jobs button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid var(--rule);background:var(--stage-2);border-radius:8px;padding:10px 12px;cursor:pointer}
+.jobs button b{font-family:var(--f-head);font-size:16px;display:block}
+.jobs button small{color:var(--ink-soft);font-size:12px}
+.jobs button span{font-family:var(--f-mono);font-size:11px;color:var(--accent);white-space:nowrap}
+.qopts{display:grid;gap:8px;margin-top:12px}
+.qopts .btn{text-align:left}
+.qopts .btn.right{border-color:var(--ok);background:var(--ok-soft)}
+.qopts .btn.wrong{border-color:#d32f2f;background:rgba(211,47,47,.15)}
 .dock{position:absolute;left:8px;right:8px;bottom:58px;background:rgba(24,26,29,.94);border:1px solid var(--rule);border-radius:14px;padding:10px 12px;display:none}
 .dock .dk-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--accent)}
 .dock .dk-top button{border:0;background:none;color:var(--ink-soft);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
@@ -205,6 +214,14 @@ details summary{cursor:pointer;font-family:var(--f-head);font-weight:600;padding
       <section>
         <h2>Фото 3D — просторові сцени</h2>
         <div class="thumbs" id="spThumbs"></div>
+      </section>
+      <section>
+        <h2>Сервіс — обслуговування</h2>
+        <div class="jobs" id="jobs"></div>
+      </section>
+      <section>
+        <h2>Гра</h2>
+        <button class="btn" style="width:100%" id="quizBtn">Вгадай деталь — вивчи назви</button>
       </section>
       <section class="syschips">
         <h2>Системи</h2>
@@ -712,7 +729,7 @@ function applyEngine(){const th=eng.theta,r=.38,L=1.22,Cx=.8,Cy=3.7;
 
 /* ================= state ================= */
 const removed=new Set();let stack=[];let sel=null,symSel=null,guide=null;
-let hideOff=false,xray=false,sketch=false,cut=false,sysSel=null,game=null,markersOn=false,MK=[];
+let hideOff=false,xray=false,sketch=false,cut=false,sysSel=null,game=null,quiz=null,markersOn=false,MK=[];
 const isOff=id=>removed.has(id);
 function offsetOf(p,v){v=v||V3();v.set(0,0,0);if(isOff(p.id))v.add(V3(...p.out));if(p.carry&&isOff(p.carry))v.add(offsetOf(byId[p.carry]));return v;}
 function routeOff(id){const out=[],seen=new Set();(function dfs(x){if(seen.has(x)||isOff(x))return;seen.add(x);byId[x].deps.forEach(dfs);out.push(x);})(id);return out;}
@@ -725,7 +742,7 @@ function requestRender(){if(!pending){pending=true;requestAnimationFrame(frame);
 const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(t){pending=false;
- if(guide&&!guide.done&&guide.dir==='off'&&!sketch){const gp=byId[guide.steps[guide.i]];if(gp&&gp.boltMeshes.length&&!isOff(gp.id)){gp.boltMeshes.forEach(m=>m.rotateOnWorldAxis(m.userData.dir,.04));requestRender();}}
+ if(guide&&!guide.done&&gAct()==='off'&&!sketch){const gp=byId[guide.steps[guide.i]];if(gp&&gp.boltMeshes.length&&!isOff(gp.id)){gp.boltMeshes.forEach(m=>m.rotateOnWorldAxis(m.userData.dir,.04));requestRender();}}
  if(eng.on){const dt=Math.min(.05,(t-(eng.last||t))/1000);eng.last=t;eng.theta+=dt*eng.speed*Math.PI*2;applyEngine();requestRender();}
  if(anim){const k=Math.min(1,(t-anim.t0)/anim.dur),e=ease(k);P.forEach(p=>{p.cur.lerpVectors(p.from,p.to,e);p.obj.position.copy(p.cur);});
    if(k<1)requestRender();else{const cb=anim.cb;anim=null;cb&&cb();}}
@@ -734,7 +751,7 @@ function frame(t){pending=false;
 function animate(dur,cb){P.forEach(p=>{p.from.copy(p.cur);offsetOf(p,p.to);});anim={t0:performance.now(),dur:reduce()?1:dur,cb};requestRender();}
 function flyTo(target,dist,dir){const d=dir?dir.clone().normalize():camera.position.clone().sub(controls.target).normalize();
  cam={t0:performance.now(),dur:reduce()?1:700,t1:controls.target.clone(),t2:target.clone(),p1:camera.position.clone(),p2:target.clone().add(d.multiplyScalar(dist))};requestRender();}
-function focusPart(id){const p=byId[id];const c=p.center.clone().add(offsetOf(p));const d=camera.position.clone().sub(controls.target).normalize();d.y=Math.max(d.y,.45);flyTo(c,Math.min(34,Math.max(12,p.radius*5))*Math.min(1.5,fitK()),d);}
+function focusPart(id){const p=byId[id];const c=p.center.clone().add(offsetOf(p));const d=camera.position.clone().sub(controls.target).normalize();d.y=Math.max(d.y,.75);d.normalize();flyTo(c,Math.min(34,Math.max(17,p.radius*5))*Math.min(1.5,fitK()),d);}
 controls.addEventListener('change',requestRender);
 const fitK=()=>camera.aspect<1?Math.min(2.3,1.2/camera.aspect):1;
 function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();
@@ -749,7 +766,7 @@ function edgesFor(m){if(!m.userData.edges&&!m.isInstancedMesh){const l=new THREE
 function baseMat(m,body,ghost){if(sketch)return OV.paper;let r;if(ghost)r=OV.ghost;else if(xray&&body)r=OV.glassBody;else r=m.userData.orig;return (cut&&m.userData.cut)?clipped(r):r;}
 function paint(){
  const cur=guide&&!guide.done?guide.steps[guide.i]:null,goal=guide?guide.target:null;
- const blockers=new Set(!guide&&!game&&sel&&!isOff(sel)?routeOff(sel).filter(x=>x!==sel):[]);
+ const blockers=new Set(!guide&&!game&&!quiz&&sel&&!isOff(sel)?routeOff(sel).filter(x=>x!==sel):[]);
  const sym=new Set(symSel!==null&&!guide&&!game?SYM[symSel].ids:[]);
  P.forEach(p=>{const off=isOff(p.id);p.obj.visible=!(off&&hideOff&&!game);
    let kind=null;
@@ -763,7 +780,7 @@ function paint(){
      if(m.userData.bolt&&kind==='hot'&&!sketch){m.material=MT.boltHot;if(m.userData.ov)m.userData.ov.visible=false;return;}
      if(kind&&!(m.userData.lug&&sketch)){const o=overlayFor(m);o.material=OV[kind];o.visible=true;}else if(m.userData.ov)m.userData.ov.visible=false;});});
  fixedG.children.forEach(m=>{if(!m.isMesh)return;if(m.userData.shadow){m.visible=!sketch;return;}m.material=baseMat(m,false,!!sysSel&&m.userData.sys!==sysSel);if(sketch)edgesFor(m);if(m.userData.edges)m.userData.edges.visible=sketch;});
- legend();requestRender();}
+ legend();saveState();requestRender();}
 function applyTheme(){
  OV.hot.color.set(css('--accent'));if(OV.bad)OV.bad.color.set('#d32f2f');OV.goal.color.set(css('--ok'));OV.blk.color.set(css('--block'));
  OV.paper.color.set(css('--paper'));OV.ink.color.set(css('--ink'));
@@ -771,7 +788,7 @@ function applyTheme(){
 
 /* ================= label & legend ================= */
 const tag=document.getElementById('tag'),tmp=V3();
-function placeTag(){const id=guide?(guide.done?guide.target:guide.steps[guide.i]):sel;if(!id){tag.hidden=true;return;}
+function placeTag(){if(quiz){tag.hidden=true;return;}const id=guide?(guide.done?guide.target:guide.steps[guide.i]):sel;if(!id){tag.hidden=true;return;}
  const p=byId[id];tmp.copy(p.center).add(p.cur).project(camera);if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){tag.hidden=true;return;}
  const r=view.getBoundingClientRect();tag.hidden=false;tag.textContent=p.n;tag.style.left=((tmp.x+1)/2*r.width)+'px';tag.style.top=((1-tmp.y)/2*r.height)+'px';}
 function legend(){const L=document.getElementById('legend');
@@ -787,28 +804,30 @@ function doOn(ids,cb){if(!ids.length){busy=false;cb&&cb();return;}busy=true;cons
 function select(id,focus){sel=id;paint();ui();if(id&&focus)focusPart(id);}
 
 /* ---- guide (step-by-step) ---- */
+const gItem=()=>guide&&guide.items?guide.items[guide.i]:null, gAct=()=>{const it=gItem();return it?it.act:guide.dir;};
 function startGuide(target){const off=isOff(target);const steps=off?routeOn(target):routeOff(target);if(!steps.length)return;
  guide={target,steps,i:0,dir:off?'on':'off',done:false};sel=target;paint();ui();focusPart(steps[0]);toGuide();}
 function startReassembly(){if(!guide)return;const steps=guide.steps.slice().reverse().filter(isOff);if(!steps.length){guide=null;paint();ui();return;}
  guide={target:guide.target,steps,i:0,dir:'on',done:false};paint();ui();focusPart(steps[0]);toGuide();}
-function guideNext(){if(!guide||busy)return;const id=guide.steps[guide.i];
+function guideNext(){if(!guide||busy)return;const id=guide.steps[guide.i],act=gAct();
  const after=()=>{guide.i++;if(guide.i>=guide.steps.length){guide.done=true;guide.i=guide.steps.length-1;paint();ui();focusPart(guide.target);}else{paint();ui();focusPart(guide.steps[guide.i]);}};
- if(guide.dir==='off'){if(!isOff(id)&&canOff(id))unscrew(byId[id],()=>doOff([id],after));else after();}else{if(isOff(id)&&canOn(id))doOn([id],()=>screwIn(byId[id],after));else after();}}
+ if(act==='do'){after();return;}
+ if(act==='off'){if(!isOff(id)&&canOff(id))unscrew(byId[id],()=>doOff([id],after));else after();}else{if(isOff(id)&&canOn(id))doOn([id],()=>screwIn(byId[id],after));else after();}}
 function boltAnim(p,from,to,cb){const bs=p.boltMeshes;if(!bs.length||reduce()){bs.forEach(m=>{m.position.copy(m.userData.p0);m.quaternion.copy(m.userData.q0);});cb();return;}busy=true;const t0=performance.now();
  (function st(t){const k=Math.min(1,(t-t0)/750),d=from+(to-from)*ease(k);bs.forEach(m=>{m.position.copy(m.userData.p0).addScaledVector(m.userData.dir,d*.6);m.rotateOnWorldAxis(m.userData.dir,(to>from?1:-1)*.35);});requestRender();
   if(k<1)requestAnimationFrame(st);else{bs.forEach(m=>{m.position.copy(m.userData.p0);m.quaternion.copy(m.userData.q0);});busy=false;cb();}})(t0);}
 const unscrew=(p,cb)=>boltAnim(p,0,1,cb),screwIn=(p,cb)=>{if(!p.boltMeshes.length){cb();return;}p.boltMeshes.forEach(m=>m.position.copy(m.userData.p0).addScaledVector(m.userData.dir,.6));boltAnim(p,1,0,cb);};
 function guideBack(){if(!guide||busy)return;
  if(guide.done){guide.done=false;}else{if(guide.i===0)return;guide.i--;}
- const id=guide.steps[guide.i];const after=()=>{paint();ui();focusPart(id);};
- if(guide.dir==='off'&&isOff(id))doOn([id],after);else if(guide.dir==='on'&&!isOff(id))doOff([id],after);else after();}
+ const id=guide.steps[guide.i],act=gAct();const after=()=>{paint();ui();focusPart(id);};
+ if(act==='off'&&isOff(id))doOn([id],after);else if(act==='on'&&!isOff(id))doOff([id],after);else after();}
 function toGuide(){if(false){const g=document.getElementById('guideBox');const top=view.getBoundingClientRect().bottom+scrollY-8;if(scrollY<top-200)scrollTo({top:Math.max(0,top-view.offsetHeight*.25),behavior:reduce()?'auto':'smooth'});}}
 
 /* ================= panel UI ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const li=a=>'<ol>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
-const toolsHTML=p=>'<div class="toolrow">'+p.tools.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>';
+const toolsHTML=p=>'<div class="toolrow">'+(Array.isArray(p)?p:p.tools).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>';
 function links(p){const q=encodeURIComponent('Polaris Sportsman 500 EFI '+p.en);
  return '<div class="ext"><a href="https://www.youtube.com/results?search_query='+q+'+removal" target="_blank" rel="noopener">Відео на YouTube ↗</a><a href="https://www.google.com/search?tbm=isch&q='+q+'" target="_blank" rel="noopener">Фото справжньої деталі ↗</a><a href="https://www.google.com/search?q='+q+'+OEM+parts+diagram" target="_blank" rel="noopener">Схема запчастин ↗</a></div>';}
 function ui(){
@@ -816,16 +835,16 @@ function ui(){
  if(guide){gb.hidden=false;const N=guide.steps.length,T=byId[guide.target];
   if(guide.done){badge.hidden=true;
     gb.innerHTML='<div class="card guide done"><div class="gtop"><span class="gcount">ГОТОВО · '+N+' з '+N+'</span><button class="gclose" data-g="close">закрити</button></div><div class="bar"><i style="width:100%"></i></div>'+
-    (guide.dir==='off'?'<h3>Ти дістався до деталі «'+esc(T.n)+'»</h3><p class="what">Вона підсвічена зеленим. Покрути модель і подивись, як вона виглядає. Нижче — фото й відео справжньої деталі. Коли закінчиш — збираємо все назад у зворотному порядку.</p>'+links(T)+
+    (guide.job?'<h3>Готово: '+esc(guide.job.n)+'</h3><p class="what">'+esc(guide.job.end)+'</p><div class="acts"><button class="btn primary big" data-g="close">Готово</button></div>':guide.dir==='off'?'<h3>Ти дістався до деталі «'+esc(T.n)+'»</h3><p class="what">Вона підсвічена зеленим. Покрути модель і подивись, як вона виглядає. Нижче — фото й відео справжньої деталі. Коли закінчиш — збираємо все назад у зворотному порядку.</p>'+links(T)+
       '<div class="acts"><button class="btn primary big" data-g="reasm">Збираємо назад по кроках</button><button class="btn" data-g="back">← Назад</button></div>'
      :'<h3>Усе зібрано назад</h3><p class="what">Перевір: нічого не капає, всі роз\'єми підключені, болти затягнуті. Тільки тоді заводь.</p><div class="acts"><button class="btn primary big" data-g="close">Готово</button></div>')+'</div>';}
-  else{const id=guide.steps[guide.i],p=byId[id],off=guide.dir==='off';badge.hidden=false;badge.textContent='Крок '+(guide.i+1)+' з '+N;
+  else{const id=guide.steps[guide.i],p=byId[id],it=gItem(),act=gAct(),off=act==='off',doo=act==='do';badge.hidden=false;badge.textContent=(guide.job?guide.job.n+' · ':'')+'Крок '+(guide.i+1)+' з '+N;
     gb.innerHTML='<div class="card guide"><div class="gtop"><span class="gcount">КРОК '+(guide.i+1)+' З '+N+'</span><button class="gclose" data-g="close">вийти з інструкції</button></div>'+
     '<div class="bar"><i style="width:'+Math.round(guide.i/N*100)+'%"></i></div>'+
-    '<div class="verb">'+(off?'Зніми':'Постав на місце')+(guide.steps[N-1]===id&&off?' · це наша ціль':'')+'</div><h3>'+esc(p.n)+'</h3>'+
+    '<div class="verb">'+(guide.job?esc(guide.job.n)+' · ':'')+(doo?'Зроби':off?'Зніми':'Постав на місце')+(!guide.job&&guide.steps[N-1]===id&&off?' · це наша ціль':'')+'</div><h3>'+esc(it&&it.t?it.t:p.n)+'</h3>'+
     '<p class="what"><b>Що це:</b> '+esc(p.what)+'</p>'+(p.warn?'<div class="warn">'+esc(p.warn)+'</div>':'')+
-    '<div class="steps"><h4>'+(off?'Як зняти':'Як поставити')+'</h4>'+li(off?p.off:p.on)+'<h4>Інструмент</h4>'+toolsHTML(p)+(p.boltMeshes.length?'<p class="what"><b>Кріплення:</b> '+p.boltMeshes.length+' шт. — на моделі світяться жовтим і крутяться. '+(off?'Відкрути всі, тоді знімай.':'Закрути всі руками, потім дотягни.')+'</p>':'')+(p.note?'<p class="empty">'+esc(p.note)+'</p>':'')+'</div>'+
-    '<div class="acts"><button class="btn primary big" data-g="next">'+(off?'Зняв, далі →':'Поставив, далі →')+'</button><button class="btn" data-g="back"'+(guide.i===0?' disabled':'')+'>← Назад</button></div>'+links(p)+'</div>';}
+    '<div class="steps"><h4>'+(doo?'Що робити':off?'Як зняти':'Як поставити')+'</h4>'+li(it&&it.txt?it.txt:(off?p.off:p.on))+'<h4>Інструмент</h4>'+toolsHTML(it&&it.tools?it.tools:p)+(p.boltMeshes.length&&!doo?'<p class="what"><b>Кріплення:</b> '+p.boltMeshes.length+' шт. — на моделі світяться жовтим і крутяться. '+(off?'Відкрути всі, тоді знімай.':'Закрути всі руками, потім дотягни.')+'</p>':'')+(p.note?'<p class="empty">'+esc(p.note)+'</p>':'')+'</div>'+
+    '<div class="acts"><button class="btn primary big" data-g="next">'+(doo?'Зробив, далі →':off?'Зняв, далі →':'Поставив, далі →')+'</button><button class="btn" data-g="back"'+(guide.i===0?' disabled':'')+'>← Назад</button></div>'+links(p)+'</div>';}
  }else if(game){gb.hidden=false;badge.hidden=false;badge.textContent='Збери сам · лишилось '+stack.length;
   gb.innerHTML='<div class="card guide"><div class="gtop"><span class="gcount">ЗБЕРИ САМ</span><button class="gclose" data-g="gexit">вийти</button></div>'+
    '<h3>Лишилось поставити: '+stack.length+'</h3><p class="what">Тапни на моделі зняту деталь, яку треба ставити <b>наступною</b>. Правильно — вона стане на місце. Рано — підсвітиться червоним і програма скаже, що поставити спочатку.</p>'+
@@ -834,12 +853,15 @@ function ui(){
 
  const dk=$('#dock');
  if(guide&&!guide.done){const N=guide.steps.length,p=byId[guide.steps[guide.i]];dk.hidden=false;
-   dk.innerHTML='<div class="dk-top"><span>КРОК '+(guide.i+1)+' З '+N+'</span><button data-dk="more">як саме ↓</button></div><b>'+(guide.dir==='off'?'Зніми: ':'Постав: ')+esc(p.n)+'</b><div class="bar"><i style="width:'+Math.round(guide.i/N*100)+'%"></i></div><div class="dk-acts"><button class="btn" data-g="back"'+(guide.i===0?' disabled':'')+'>‹</button><button class="btn primary big" data-g="next">Далі ›</button></div>';}
- else if(guide&&guide.done){dk.hidden=false;dk.innerHTML='<div class="dk-top"><span>ГОТОВО</span><button data-dk="more">деталі ↓</button></div><b>'+(guide.dir==='off'?'Дістались: '+esc(byId[guide.target].n):'Усе зібрано')+'</b><div class="dk-acts">'+(guide.dir==='off'?'<button class="btn primary big" data-g="reasm">Збираємо назад</button>':'<button class="btn primary big" data-g="close">Готово</button>')+'</div>';}
+   dk.innerHTML='<div class="dk-top"><span>КРОК '+(guide.i+1)+' З '+N+'</span><button data-dk="more">як саме ↓</button></div><b>'+(gAct()==='do'?'Зроби: '+esc((gItem().t)||p.n):(gAct()==='off'?'Зніми: ':'Постав: ')+esc(p.n))+'</b><div class="bar"><i style="width:'+Math.round(guide.i/N*100)+'%"></i></div><div class="dk-acts"><button class="btn" data-g="back"'+(guide.i===0?' disabled':'')+'>‹</button><button class="btn primary big" data-g="next">Далі ›</button></div>';}
+ else if(guide&&guide.done){dk.hidden=false;dk.innerHTML='<div class="dk-top"><span>ГОТОВО</span><button data-dk="more">деталі ↓</button></div><b>'+(guide.job?'Готово: '+esc(guide.job.n):guide.dir==='off'?'Дістались: '+esc(byId[guide.target].n):'Усе зібрано')+'</b><div class="dk-acts">'+(!guide.job&&guide.dir==='off'?'<button class="btn primary big" data-g="reasm">Збираємо назад</button>':'<button class="btn primary big" data-g="close">Готово</button>')+'</div>';}
  else if(game){dk.hidden=false;dk.innerHTML='<div class="dk-top"><span>ЗБЕРИ САМ · ПОМИЛОК '+game.mistakes+'</span><button data-g="gexit">вийти</button></div><b>Лишилось: '+stack.length+'. Тапни деталь, яку ставити наступною</b><div class="dk-acts"><button class="btn primary big" data-g="ghint">Підказка</button></div>';}
  else dk.hidden=true;
  const d=$('#detail');
- if(guide||game){d.innerHTML='';}
+ if(quiz){const p=byId[quiz.cur];d.innerHTML='<h2>Гра · питання '+(quiz.n)+' з 10 · правильно '+quiz.score+'</h2><div class="card guide"><h3>Що це за деталь?</h3><p class="what">Вона світиться оранжевим на моделі. Покрути, якщо треба.</p><div class="qopts">'+
+   quiz.opts.map(id=>'<button class="btn'+(quiz.ans?(id===quiz.cur?' right':id===quiz.ans?' wrong':''):'')+'" data-q="'+id+'"'+(quiz.ans?' disabled':'')+'>'+esc(byId[id].n)+'</button>').join('')+'</div>'+
+   (quiz.ans?'<p class="what"><b>'+(quiz.ans===quiz.cur?'Правильно!':'Це «'+esc(p.n)+'».')+'</b> '+esc(p.what)+'</p><div class="acts"><button class="btn primary big" data-qn="1">'+(quiz.n>=10?'Результат':'Далі →')+'</button><button class="btn" data-qx="1">Вийти</button></div>':'<div class="acts"><button class="btn" data-qx="1">Вийти з гри</button></div>')+'</div>';}
+ else if(guide||game){d.innerHTML='';}
  else if(!sel){d.innerHTML='<h2>Як цим користуватися</h2><ol class="howto"><li>Напиши в пошуку, яка деталь потрібна (або тапни її на моделі, або вибери проблему нижче).</li><li>Натисни <b>«Покажи по кроках»</b>.</li><li>Роби як на екрані і тисни <b>«Далі»</b>. Оранжеве — що знімаємо зараз, зелене — куди йдемо.</li><li>В кінці програма так само проведе назад — як зібрати.</li></ol><div class="acts"><button class="btn primary big" data-run="1">▶ Подивись, як працює двигун</button></div>';}
  else{const p=byId[sel],off=isOff(p.id),route=off?[]:routeOff(p.id),before=route.slice(0,-1),onR=off?routeOn(p.id):[];
   const st=off?'<span class="pill off">знята</span>':before.length?'<span class="pill blk">спочатку зняти: '+before.length+'</span>':'<span class="pill on">можна знімати одразу</span>';
@@ -860,7 +882,7 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-g]');if(g){const a=g.dataset.g;if(a==='next')guideNext();if(a==='back')guideBack();if(a==='reasm')startReassembly();if(a==='close'){guide=null;paint();ui();}if(a==='game')startGame();if(a==='gexit'){game=null;paint();ui();}if(a==='ghint')gameHint();return;}
  if(e.target.closest('[data-run]')){startEngine();return;}
  if(e.target.closest('[data-dk]')){$('#guideBox').scrollIntoView({behavior:reduce()?'auto':'smooth'});return;}
- const s=e.target.closest('[data-s]');if(s){guide=null;game=null;select(s.dataset.s,true);return;}
+ const s=e.target.closest('[data-s]');if(s){guide=null;game=null;quiz=null;select(s.dataset.s,true);return;}
  const a=e.target.closest('[data-a]');if(!a||busy||!sel)return;const t=a.dataset.a;
  if(t==='guide')startGuide(sel);
  if(t==='one'&&canOff(sel))doOff([sel],()=>ui());
@@ -906,7 +928,7 @@ function pick(id){res.hidden=true;q.blur();guide=null;select(id,true);}
 /* ---- picking in 3D ---- */
 const ray=new THREE.Raycaster();let down=null;
 cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6||guide)return;
+cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6||guide||quiz)return;
  if(game){const r0=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r0.left)/r0.width*2-1,y:-(e.clientY-r0.top)/r0.height*2+1},camera);
    const h0=ray.intersectObjects(pickables,false).find(h=>isOff(h.object.userData.id));if(h0)tryInstall(h0.object.userData.id);return;}
  const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
@@ -1011,6 +1033,59 @@ $('#spAlbums').addEventListener('click',e=>{const b=e.target.closest('[data-alb]
 document.addEventListener('keydown',e=>{if($('#spatial').hidden)return;if(e.key==='ArrowRight')spGo(1);if(e.key==='ArrowLeft')spGo(-1);if(e.key==='Escape')$('#spatial').hidden=true;});
 $('#spThumbs').innerHTML=['hero','b11','c12','s05'].map(id=>'<button data-sp="'+id+'"><img src="photos/'+id+'.jpg" alt="" loading="lazy"></button>').join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b)spOpen(b.dataset.sp);});
+
+/* ---- service jobs ---- */
+const J=(act,id,t,txt,tools)=>({act,id,t,txt,tools});
+const JOBS=[
+ {id:'oil',n:'Заміна масла і фільтра',when:'раз на сезон',focus:'oil_tank',end:'Запиши дату і пробіг. Старе масло здай на СТО або в пункт прийому — не виливай у землю.',items:[
+  J('do','oil_tank','Прогрій двигун',['Заведи і дай попрацювати 2–3 хвилини: тепле масло стікає краще.','Заглуши і вийми ключ.'],['ключ запалювання']),
+  J('off','seat'),J('off','side_L'),
+  J('do','oil_tank','Злий старе масло',['Підстав таз під масляний бак.','Відкрути зливну пробку внизу бака і дай маслу стекти.','Якщо на двигуні є ще одна зливна пробка — злий і з неї (перевір у мануалі).'],['головка під пробку','таз','ганчірка']),
+  J('off','oil_filter'),J('on','oil_filter'),
+  J('do','oil_tank','Залий нове масло',['Закрути зливні пробки з новими шайбами.','Залий нове масло в бак через горловину щупа. Тип і кількість — з мануалу (Polaris радить масло PS-4).','Лий частинами і перевіряй щупом.'],['лійка','нове масло','нові шайби']),
+  J('do','oil_tank','Перевір рівень',['Заведи двигун на 30 секунд і заглуши.','Почекай хвилину, перевір щупом і долий до мітки.','Подивись під фільтр і пробки — нічого не має капати.'],['щуп']),
+  J('on','side_L'),J('on','seat')]},
+ {id:'spark',n:'Заміна свічки',when:'раз на сезон',focus:'spark_plug',end:'Заведи і перевір, що двигун працює рівно, без пропусків.',items:[
+  J('off','seat'),J('off','side_R'),J('off','spark_plug'),
+  J('do','spark_plug','Оглянь стару свічку',['Світло-коричневий нагар — двигун у нормі.','Чорна суха сажа — багата суміш або брудний повітряний фільтр.','Мокра в маслі — проблема з кільцями або клапанами.','Нову свічку перевір щупом: зазор має бути як у мануалі.'],['щуп для зазору']),
+  J('on','spark_plug'),J('on','side_R'),J('on','seat')]},
+ {id:'air',n:'Повітряний фільтр',when:'після кожної пилюки',focus:'air_filter',end:'Після їзди по пилюці перевіряй фільтр частіше — брудний фільтр «душить» двигун.',items:[
+  J('off','seat'),J('off','airbox_lid'),J('off','air_filter'),
+  J('do','air_filter','Оглянь або почисти',['Подивись крізь фільтр на світло: майже не видно світла — заміни.','Пінний префільтр (якщо є) помий у мильній воді, висуши і злегка змасти маслом для фільтрів.','Протри коробку зсередини вологою ганчіркою — пил не має потрапити в патрубок.'],['новий фільтр','ганчірка']),
+  J('on','air_filter'),J('on','airbox_lid'),J('on','seat')]},
+ {id:'belt',n:'Ремінь варіатора',when:'коли буксує або тріснув',focus:'belt',end:'Новий ремінь обкатай: перші 30–50 км без різких газувань і без важкого вантажу.',items:[
+  J('off','seat'),J('off','side_L'),J('off','pvt_cover'),J('off','belt'),
+  J('do','belt','Перевір ремінь і шківи',['Поміряй ширину старого ременя і порівняй з новим (мінімальна ширина — в мануалі).','Тріщини, рвані краї, гладкі «скляні» боки — ремінь під заміну.','Протри шківи сухою чистою ганчіркою від чорного пилу. Без масла!'],['штангенциркуль','ганчірка']),
+  J('on','belt'),J('on','pvt_cover'),J('on','side_L'),J('on','seat')]},
+ {id:'cool',n:'Заміна антифризу',when:'раз на 2 роки',focus:'radiator',end:'Наступного дня на холодному двигуні ще раз перевір рівень у бачку.',items:[
+  J('do','radiator','Двигун холодний',['Тільки на холодному двигуні! Гарячий антифриз під тиском обпікає.','Відкрий кришку радіатора: натисни і поверни.'],['ганчірка']),
+  J('do','water_pump','Злий антифриз',['Підстав таз.','Відкрути зливний болт на помпі або послаб хомут нижнього патрубка радіатора.','Злий бачок теж.'],['головка','таз']),
+  J('do','radiator','Залий новий',['Закрути болт / хомут.','Залий готовий антифриз 50/50 повільно в горловину радіатора.'],['лійка','антифриз']),
+  J('do','radiator','Вижени повітря',['Заведи з відкритою кришкою і доливай, поки не перестануть іти бульбашки.','Закрий кришку, долий бачок до мітки FULL/COLD.','Прогрій — вентилятор має ввімкнутися.'],['ганчірка'])]},
+ {id:'batt',n:'Перевірка акумулятора',when:'щомісяця взимку',focus:'battery',end:'Якщо після заряду за кілька днів знову сідає — акумулятор відслужив або десь витік струму.',items:[
+  J('off','seat'),
+  J('do','battery','Перевір заряд',['Мультиметр на 20 V постійного струму, щупи на клеми.','12,6 В і більше — заряджений. Близько 12,2 В — наполовину. Нижче 12 В — заряди.'],['мультиметр']),
+  J('do','battery','Почисти клеми',['Відкрути мінус, потім плюс.','Білий або зелений наліт почисти щіткою з содою і водою, витри насухо.','Закрути плюс, потім мінус. Змасти клеми технічним вазеліном.'],['ключ 10 мм','щітка','сода']),
+  J('do','battery','Підзаряди',['Заряджай пристроєм для мото-акумуляторів малим струмом (1–2 А).','Взимку, якщо не їздиш, тримай на підтримувальному заряді.'],['зарядний пристрій']),
+  J('on','seat')]}
+];
+$('#jobs').innerHTML=JOBS.map(j=>'<button data-job="'+j.id+'"><div><b>'+esc(j.n)+'</b><small>'+j.items.length+' кроків</small></div><span>'+esc(j.when)+'</span></button>').join('');
+function startJob(id){const j=JOBS.find(x=>x.id===id);if(!j||busy)return;quiz=null;game=null;if(eng.on)stopEngine();
+ const items=j.items.map(x=>Object.assign({},x));guide={job:j,items,steps:items.map(x=>x.id),i:0,dir:'off',done:false,target:j.focus};sel=null;if(!xray)$('#xray').click();paint();ui();focusPart(items[0].id);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(b)startJob(b.dataset.job);});
+
+/* ---- quiz ---- */
+function quizAsk(){const pool=P.filter(p=>!isOff(p.id)&&p.id!==(quiz&&quiz.cur));const cur=pool[Math.floor(Math.random()*pool.length)];
+ const others=P.filter(p=>p.id!==cur.id).sort(()=>Math.random()-.5).slice(0,3).map(p=>p.id);quiz.cur=cur.id;quiz.opts=[cur.id].concat(others).sort(()=>Math.random()-.5);quiz.ans=null;quiz.n++;
+ sel=cur.id;if(cur.grp!=='body'&&!xray)$('#xray').click();paint();ui();focusPart(cur.id);}
+$('#quizBtn').addEventListener('click',()=>{guide=null;game=null;quiz={n:0,score:0};quizAsk();$('#detail').scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'});});
+document.addEventListener('click',e=>{if(!quiz)return;const a=e.target.closest('[data-q]');if(a&&!quiz.ans){quiz.ans=a.dataset.q;if(quiz.ans===quiz.cur)quiz.score++;ui();return;}
+ if(e.target.closest('[data-qn]')){if(quiz.n>=10){toast('Результат: '+quiz.score+' з 10'+(quiz.score>=8?' — ти вже розбираєшся!':quiz.score>=5?' — непогано, ще раз?':' — пограй ще, і запам\'ятаєш'),false,3500);quiz=null;sel=null;paint();ui();}else quizAsk();return;}
+ if(e.target.closest('[data-qx]')){quiz=null;sel=null;paint();ui();}});
+
+/* ---- remember progress ---- */
+function saveState(){try{localStorage.setItem('quadStack',JSON.stringify(stack));}catch(e){}}
+try{JSON.parse(localStorage.getItem('quadStack')||'[]').forEach(id=>{if(byId[id]&&!isOff(id)&&canOff(id)){removed.add(id);stack.push(id);}});P.forEach(p=>{offsetOf(p,p.cur);p.obj.position.copy(p.cur);});if(stack.length)setTimeout(()=>toast('Продовжуємо: знято '+stack.length+' дет. «Зібрати все» — почати заново',false,3500),600);}catch(e){}
 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
