@@ -1,7 +1,1 @@
 .claude/settings.local.json
-
-# Voice samples (private biometric data, keep out of the public repo)
-voice/**/*.wav
-voice/**/*.mp3
-voice/**/*.mov
-voice/**/*.m4a
