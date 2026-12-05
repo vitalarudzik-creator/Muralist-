@@ -289,6 +289,8 @@ const TX={
  stamp:canvasTex(256,256,(g,w)=>{g.fillStyle='#9ea3a6';g.fillRect(0,0,w,w);const r=g.createRadialGradient(128,128,20,128,128,128);r.addColorStop(0,'rgba(255,255,255,.12)');r.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=r;g.fillRect(0,0,w,w);
    g.font='900 52px "Arial Black",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#6c7174';g.fillText('POLARIS',130,132);g.fillStyle='#c4c8ca';g.fillText('POLARIS',127,128);
    g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=3;g.beginPath();g.arc(128,128,112,0,7);g.stroke();}),
+ lblIn:canvasTex(256,64,(g,w,h)=>{g.fillStyle='#f5b324';g.fillRect(0,0,w,h);g.fillStyle='#111';g.font='bold 40px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ВПУСК',w/2,h/2+2);}),
+ lblEx:canvasTex(256,64,(g,w,h)=>{g.fillStyle='#e0560f';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 40px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ВИПУСК',w/2,h/2+2);}),
  shadow:(()=>{const t=canvasTex(256,256,(g,w)=>{const r=g.createRadialGradient(128,128,10,128,128,128);r.addColorStop(0,'rgba(0,0,0,.55)');r.addColorStop(.6,'rgba(0,0,0,.25)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,w);});t.encoding=THREE.LinearEncoding;return t;})()
 };
 
@@ -539,7 +541,7 @@ const P=[
  b:()=>{cyl(.13,.5,MT.ceramic,[.8,6.75,1.5],'z',16);cyl(.2,.18,MT.steel,[.8,6.75,1.22],'z',6);cyl(.23,.6,MT.rubber,[.8,6.75,1.9],'z',16);tube([[.8,6.75,2.2],[.6,7.3,2.4],[-.5,7.6,2.3]],.06,MT.rubber);},
  off:["Зніми ковпачок свічки — тягни за ковпачок, не за дріт.","Продуй гніздо, щоб сміття не впало в циліндр.","Свічним ключем відкрути проти годинникової стрілки."],
  on:["Закрути руками до упору.","Дотягни ключем: нова свічка — приблизно 1/2 оберта, стара — 1/8.","Надінь ковпачок до клацання."],tools:["свічний ключ"]},
-{id:'valve_cover',n:'Клапанна кришка',en:'Valve cover',k:'клапанная крышка',grp:'eng',deps:['fuel_tank','spark_plug'],out:[0,5,0],
+{id:'valve_cover',job:'valves',n:'Клапанна кришка',en:'Valve cover',k:'клапанная крышка',grp:'eng',deps:['fuel_tank','spark_plug'],out:[0,5,0],
  what:"Кришка зверху двигуна. Під нею клапани і розподільчий вал.",
  b:()=>{rbox(2,.5,2,MT.dark,[.8,7.35,0],.18);[-.5,0,.5].forEach(z=>rbox(1.7,.1,.12,MT.cast,[.8,7.63,z],.03));
    [[-.05,-.85],[-.05,.85],[1.65,-.85],[1.65,.85]].forEach(([x,z])=>cyl(.08,.1,MT.chrome,[x,7.62,z],'y',6));},
@@ -549,7 +551,16 @@ const P=[
  b:()=>{cyl(.2,.8,MT.alu,[.1,6.2,-1.45],'z',16);rbox(.6,.3,.1,MT.alu,[.1,6.2,-1.12],.04);cyl(.1,.1,MT.steel,[.1,6.2,-1.9],'z',6);},
  off:["Спочатку виставити ВМТ (дивись «Розподільчий вал»).","Відкрути заглушку натягувача, щоб послабити пружину.","Відкрути 2 болти і зніми натягувач."],
  on:["Натягувач ставиться ПІСЛЯ розподільчого вала і зірочки.","Провернути колінвал рукою на 2 оберти і перевірити мітки."],tools:["головки 8–10 мм","плоска викрутка"]},
-{id:'camshaft',n:'Розподільчий вал і зірочка',en:'Camshaft + sprocket',k:'распредвал розпредвал грм зірочка цепь кулачки',grp:'eng',deps:['valve_cover','cam_tensioner'],out:[0,4,0],
+{id:'rockers',job:'valves',view:[-.15,1.15,1],dist:6.5,n:'Коромисла і регулювальні гвинти клапанів',en:'Rocker arms + valve adjusters',k:'клапан клапана клапани регулювання регулировка зазор коромисло коромысло рокер гвинт контргайка щуп',grp:'eng',deps:['valve_cover'],out:[0,3.5,0],
+ what:"Тут регулюють клапани. Коромисла — «гойдалки»: кулачок розподільчого вала тисне на один кінець, а другий кінець гвинтом штовхає клапан. Між гвинтом і клапаном має бути маленький зазор. На двигуні 4 клапани: 2 впускних (ззаду, з боку дроселя) і 2 випускних (спереду, з боку вихлопної труби).",
+ b:()=>{rod([.8,7.18,-.75],[.8,7.18,.75],.06,MT.steel);
+   [[.35,-.3],[.35,.3],[1.25,-.3],[1.25,.3]].forEach(([x,z])=>{const xe=x<.8?x-.05:x+.05;rbox(Math.abs(xe-.8)+.35,.14,.16,MT.cast,[(xe+.8)/2,7.24,z],.05);
+     cyl(.04,.34,MT.steel,[x,7.2,z],'y',12);cyl(.09,.1,MT.yellow,[x,7.39,z],'y',6);});
+   put(new THREE.PlaneGeometry(.9,.22),new THREE.MeshBasicMaterial({map:TX.lblIn}),[-.15,7.36,0],[-Math.PI/2,0,Math.PI/2]);put(new THREE.PlaneGeometry(.9,.22),new THREE.MeshBasicMaterial({map:TX.lblEx}),[1.78,7.36,0],[-Math.PI/2,0,Math.PI/2]);},
+ off:["Клапанна кришка вже знята.","Коромисла для регулювання знімати НЕ треба — регулюєш прямо на місці.","Знімають їх тільки при ремонті голівки: відкрути вісь коромисел і зніми разом."],
+ on:["Якщо знімав: постав коромисла на вісь у тому ж порядку, кожне на своє місце."],tools:["набір плоских щупів","ключ на контргайку","викрутка або квадратний ключик для гвинта"],
+ warn:"Регулюй тільки на ХОЛОДНОМУ двигуні (хоча б кілька годин після їзди)."},
+{id:'camshaft',n:'Розподільчий вал і зірочка',en:'Camshaft + sprocket',k:'распредвал розпредвал грм зірочка цепь кулачки',grp:'eng',deps:['valve_cover','cam_tensioner','rockers'],out:[0,4,0],
  what:"Вал з кулачками: штовхає клапани, щоб вони відкривались у потрібний момент. Крутиться від ланцюга.",
  b:()=>{TAG='cam';cyl(.16,2,MT.steel,[.8,6.85,0],'z',16);lobe(.8,6.85,-.35,1.2);lobe(.8,6.85,.35,2.6);gear(.8,6.85,-.85,.62,24,.12,MT.steel);
    TAG='none';tube([[.8,7.47,-.85],[.3,6.6,-.85],[.25,4.5,-.85],[.8,4.0,-.85],[1.35,4.5,-.85],[1.3,6.6,-.85]],.05,MT.dark,true,6);TAG=null;},
@@ -571,11 +582,11 @@ const P=[
  b:()=>{cyl(.45,.3,MT.alu,[1.55,4.3,1.35],'z',28);gear(1.55,4.3,1.2,.32,8,.08,MT.steel);cyl(.12,.6,MT.alu,[1.55,4.8,1.45],'y',12);},
  off:["Злий антифриз.","Від'єднай патрубки від помпи.","Відкрути болти кришки помпи і зніми її. Подивись на крильчатку: лопаті цілі?"],
  on:["Нова прокладка або кільце.","Патрубки, хомути, залий антифриз і вижени повітря."],tools:["головки 8–10 мм","таз"],note:"На деяких роках помпа стоїть в іншому місці — звір з мануалом."},
-{id:'valve_in',n:'Впускний клапан',en:'Intake valve',k:'клапан впуск впускной',grp:'eng',deps:['cylinder_head','camshaft'],carry:'cylinder_head',out:[-1,0,-4],
+{id:'valve_in',job:'valves',n:'Впускний клапан',en:'Intake valve',k:'клапан впуск впускной',grp:'eng',deps:['cylinder_head','camshaft'],carry:'cylinder_head',out:[-1,0,-4],
  what:"Відкривається, щоб впустити повітря з бензином у циліндр.",
  b:()=>valveBuild(.35),
  off:["Потрібен стискач клапанних пружин.","Стисни пружину, вийми 2 сухарі (маленькі напівкільця, губляться!), зніми тарілку і пружину.","Виштовхни клапан у бік камери згоряння."],on:["Новий маслознімний ковпачок.","Сухарі посади на густе мастило, щоб не вискочили."],tools:["стискач пружин","магніт","пінцет"]},
-{id:'valve_ex',n:'Випускний клапан',en:'Exhaust valve',k:'клапан выпуск выпускной',grp:'eng',deps:['cylinder_head','camshaft'],carry:'cylinder_head',out:[1,0,-4],
+{id:'valve_ex',job:'valves',n:'Випускний клапан',en:'Exhaust valve',k:'клапан выпуск выпускной',grp:'eng',deps:['cylinder_head','camshaft'],carry:'cylinder_head',out:[1,0,-4],
  what:"Відкривається, щоб випустити гази з циліндра у вихлоп.",
  b:()=>valveBuild(1.25),
  off:["Так само, як впускний: стискач, 2 сухарі, тарілка, пружина.","Виштовхни клапан у бік камери згоряння."],on:["Новий маслознімний ковпачок, сухарі на мастило."],tools:["стискач пружин","магніт"]},
@@ -774,7 +785,7 @@ function frame(t){pending=false;
 function animate(dur,cb){P.forEach(p=>{p.from.copy(p.cur);offsetOf(p,p.to);});anim={t0:performance.now(),dur:reduce()?1:dur,cb};requestRender();}
 function flyTo(target,dist,dir){const d=dir?dir.clone().normalize():camera.position.clone().sub(controls.target).normalize();
  cam={t0:performance.now(),dur:reduce()?1:700,t1:controls.target.clone(),t2:target.clone(),p1:camera.position.clone(),p2:target.clone().add(d.multiplyScalar(dist))};requestRender();}
-function focusPart(id){const p=byId[id];const c=p.center.clone().add(offsetOf(p));const d=camera.position.clone().sub(controls.target).normalize();d.y=Math.max(d.y,.75);d.normalize();flyTo(c,Math.min(34,Math.max(17,p.radius*5))*Math.min(1.5,fitK()),d);}
+function focusPart(id){const p=byId[id];const c=p.center.clone().add(offsetOf(p));if(p.view&&!isOff(id)){flyTo(c,p.dist*Math.min(1.5,fitK()),V3(...p.view));return;}const d=camera.position.clone().sub(controls.target).normalize();d.y=Math.max(d.y,.75);d.normalize();flyTo(c,Math.min(34,Math.max(17,p.radius*5))*Math.min(1.5,fitK()),d);}
 controls.addEventListener('change',requestRender);
 const fitK=()=>camera.aspect<1?Math.min(2.3,1.2/camera.aspect):1;
 function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();
@@ -892,6 +903,7 @@ function ui(){
   h+='<div class="acts">';
   if(!off)h+='<button class="btn primary big" data-a="guide">Покажи по кроках'+(route.length>1?' ('+route.length+')':'')+'</button>'+(before.length?'<button class="btn" data-a="route">Розібрати одразу</button>':'<button class="btn" data-a="one">Зняти</button>');
   else h+='<button class="btn primary big" data-a="guide">Як поставити назад'+(onR.length>1?' ('+onR.length+')':'')+'</button>';
+  if(p.job){const jb=JOBS.find(x=>x.id===p.job);if(jb)h+='<button class="btn primary big" data-job="'+jb.id+'">'+esc(jb.n)+' — покроково</button>';}
   if(PHOTO_OF[p.id])h+='<button class="btn" data-sp="'+PHOTO_OF[p.id]+'">Фото 3D</button>';
   h+='</div>';
   if(before.length)h+='<div class="route"><b>Щоб дістатися, по черзі зніми:</b><ol>'+before.map(x=>'<li><button class="linkbtn" data-s="'+x+'">'+esc(byId[x].n)+'</button></li>').join('')+'</ol></div>';
@@ -1060,6 +1072,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b
 /* ---- service jobs ---- */
 const J=(act,id,t,txt,tools)=>({act,id,t,txt,tools});
 const JOBS=[
+ {id:'valves',n:'Перевірка і регулювання клапанів',when:'раз на рік або коли цокає',focus:'rockers',
+  end:'Заведи: рівний тихий звук — все добре. Цокіт зверху — десь великий зазор, перевір ще раз. Двигун троїть або погано заводиться на холодну — зазор замалий, клапан не закривається повністю.',
+  build:()=>{const r=routeOff('valve_cover');return r.map(id=>J('off',id)).concat([
+   J('do','rockers','Холодний двигун',['Перевіряй тільки на ХОЛОДНОМУ двигуні: після їзди почекай кілька годин, краще — зранку.','На гарячому зазор інший, і налаштування вийде неправильним.'],['час']),
+   J('do','rockers','Знайди 4 гвинти',['Під кришкою видно коромисла. На кінці кожного — регулювальний гвинт з контргайкою (на моделі — жовті шестигранники).','2 гвинти ззаду (з боку дроселя) — ВПУСКНІ клапани.','2 гвинти спереду (з боку вихлопної труби) — ВИПУСКНІ клапани.'],['ліхтарик']),
+   J('do','rockers','Виставити верхню мертву точку (ВМТ)',['Свічка вже викручена — так двигун легко провертати.','Повільно провертай колінвал рукою (за болт маховика або ручним стартером), дивлячись на впускні коромисла.','Впускні клапани відкрились і закрились — далі поршень іде вгору: це такт стиснення.','Зупинись, коли поршень угорі (видно в отвір свічки або по мітках ВМТ — де вони, дивись у мануалі).','Перевірка: УСІ 4 коромисла мають трохи хитатися пальцем. Якщо якесь туге — це не той оберт, провертай ще один повний оберт.'],['ключ на болт маховика','ліхтарик']),
+   J('do','rockers','Поміряй зазор щупом',['Вибери щуп потрібної товщини. Для 500 H.O./EFI часто вказують близько 0,15 мм (0,006″) на холодному — ОБОВ\'ЯЗКОВО звір зі своїм мануалом.','Встав щуп між кінцем регулювального гвинта і торцем стержня клапана.','Правильно: щуп проходить з легким опором, як крізь сторінки книжки.','Не лізе — зазор замалий. Болтається — завеликий. Тоді регулюй (наступний крок). Якщо все добре — переходь до наступного клапана.'],['набір щупів']),
+   J('do','rockers','Відрегулюй',['Ключем послаб контргайку на пів-оберта.','Щуп залиш на місці. Викруткою або квадратним ключиком крути гвинт, поки щуп не почне проходити з легким опором.','Тримай гвинт викруткою, щоб не провернувся, і затягни контргайку.','Перевір щупом ще раз — після затягування зазор часто змінюється. Змінився — повтори.'],['щуп','ключ на контргайку','викрутка']),
+   J('do','rockers','Повтори для всіх 4 клапанів',['Так само перевір і відрегулюй другий впускний і обидва випускні.','Запиши, що було і що стало — наступного разу знатимеш, як швидко «йде» зазор.','Наприкінці провернути двигун рукою 2 оберти, знову виставити ВМТ і перевірити всі 4 ще раз.'],['щуп','блокнот']),
+   J('do','valve_cover','Нова прокладка кришки',['Почисти площини кришки і голівки від старого герметика.','Постав нову прокладку кришки (стара часто тече маслом).'],['нова прокладка','ганчірка'])])
+   .concat(r.slice().reverse().map(id=>J('on',id)));},items:[]},
  {id:'oil',n:'Заміна масла і фільтра',when:'раз на сезон',focus:'oil_tank',end:'Запиши дату і пробіг. Старе масло здай на СТО або в пункт прийому — не виливай у землю.',items:[
   J('do','oil_tank','Прогрій двигун',['Заведи і дай попрацювати 2–3 хвилини: тепле масло стікає краще.','Заглуши і вийми ключ.'],['ключ запалювання']),
   J('off','seat'),J('off','side_L'),
@@ -1092,9 +1115,9 @@ const JOBS=[
   J('do','battery','Підзаряди',['Заряджай пристроєм для мото-акумуляторів малим струмом (1–2 А).','Взимку, якщо не їздиш, тримай на підтримувальному заряді.'],['зарядний пристрій']),
   J('on','seat')]}
 ];
-$('#jobs').innerHTML=JOBS.map(j=>'<button data-job="'+j.id+'"><div><b>'+esc(j.n)+'</b><small>'+j.items.length+' кроків</small></div><span>'+esc(j.when)+'</span></button>').join('');
+$('#jobs').innerHTML=JOBS.map(j=>'<button data-job="'+j.id+'"><div><b>'+esc(j.n)+'</b><small>'+(j.build?j.build().length:j.items.length)+' кроків</small></div><span>'+esc(j.when)+'</span></button>').join('');
 function startJob(id){const j=JOBS.find(x=>x.id===id);if(!j||busy)return;quiz=null;game=null;if(eng.on)stopEngine();
- const items=j.items.map(x=>Object.assign({},x));guide={job:j,items,steps:items.map(x=>x.id),i:0,dir:'off',done:false,target:j.focus};sel=null;if(!xray)$('#xray').click();paint();ui();focusPart(items[0].id);}
+ const items=(j.build?j.build():j.items).map(x=>Object.assign({},x));guide={job:j,items,steps:items.map(x=>x.id),i:0,dir:'off',done:false,target:j.focus};sel=null;if(!xray)$('#xray').click();paint();ui();focusPart(items[0].id);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(b)startJob(b.dataset.job);});
 
 /* ---- quiz ---- */
