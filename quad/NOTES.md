@@ -46,6 +46,13 @@
 - Caltric 3090188 / 3084981: https://www.amazon.com/Caltric-Starter-Polaris-Sportsman-1996-2011/dp/B006NOFKMU
 - Запасний: https://www.amazon.com/Polaris-Sportsman-Assembly-Scrambler-1995-2014/dp/B0C3QZCZYG
 
+**Повітряний фільтр і впуск:**
+- Фільтр: 7082101 (старий 7080595), ~$8–15. Пошук: «Polaris 7082101 air filter»
+- Корпус (airbox) 2007 Sportsman 500 EFI: 5436454, б/у eBay ~$30–80
+- Гофра/патрубок до дроселя: eBay «Polaris Sportsman 500 EFI intake boot»
+
+**Б/у на eBay — як шукати:** Condition → Used, Buy It Now, Price+Shipping lowest. Перевіряти: EFI 2006–2009, маховик FF95/5820K = 3089905, статор 3089959, кришка без тріщин.
+
 **Інше:**
 - Косичка роз'єму TPS 100-1346: https://www.fridayparts.com/throttle-position-sensor-pigtail-harness-100-1346-for-polaris-atv-sportsman-450-500-550-utv-ranger
 - TPS 3131705 (Quad Logic, $24.95): https://www.quad-logic.com/?p=2264623
