@@ -32,6 +32,12 @@
 - Ланцюг + натягувач: https://www.amazon.com/clp/B09MCYQ3BQ
 - 2 заспокоювачі: https://us.amazon.com/MOTO1988-Polaris-Sportsman-Scrambler-3084916/dp/B09LC9BH2C
 
+**Статор / магнето (згорів, обмотка обірвана) — номер 3089959 (3089906 / 3090081), тільки EFI:**
+- Caltric, Sportsman 500 EFI 2006–2010: https://us.amazon.com/Caltric-compatible-Polaris-Sportsman-Carbureted/dp/B07DVLV4CW (раджу)
+- 3089959/3089906: https://www.amazon.com/3089959-3089906-Replacement-Sportsman-2006-2009/dp/B0FD73YK5T
+- SBOJI: https://www.amazon.com/Magneto-Polaris-3089906-3089959-Sportsman/dp/B0CJVM5NZ2
+- Маховик: магніт тер/відколовся — перевірити, можливо міняти. Перевірити люфт колінвала.
+
 **Стартер (Amazon):**
 - Caltric 3090188 / 3084981: https://www.amazon.com/Caltric-Starter-Polaris-Sportsman-1996-2011/dp/B006NOFKMU
 - Запасний: https://www.amazon.com/Polaris-Sportsman-Assembly-Scrambler-1995-2014/dp/B0C3QZCZYG
