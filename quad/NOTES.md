@@ -36,7 +36,11 @@
 - Caltric, Sportsman 500 EFI 2006–2010: https://us.amazon.com/Caltric-compatible-Polaris-Sportsman-Carbureted/dp/B07DVLV4CW (раджу)
 - 3089959/3089906: https://www.amazon.com/3089959-3089906-Replacement-Sportsman-2006-2009/dp/B0FD73YK5T
 - SBOJI: https://www.amazon.com/Magneto-Polaris-3089906-3089959-Sportsman/dp/B0CJVM5NZ2
-- Маховик: магніт тер/відколовся — перевірити, можливо міняти. Перевірити люфт колінвала.
+- LCGLY stator: https://www.amazon.com/LCGLY-Sportsman-2006-2010-2011-2014-2008-2009/dp/B0CHVKNV36
+- Маховик (на старому вибито 5820K = номер 3089905), тільки EFI:
+  - JAVIK 3089905 (Amazon, раджу): https://us.amazon.com/JAVIK-Compatible-2006-2011-Sportsman-2012-2013/dp/B0DNRWY8DT
+  - eBay 3089905: https://www.ebay.com/itm/315661854430
+- Перевірити люфт колінвала (магніт тер об статор).
 
 **Стартер (Amazon):**
 - Caltric 3090188 / 3084981: https://www.amazon.com/Caltric-Starter-Polaris-Sportsman-1996-2011/dp/B006NOFKMU
